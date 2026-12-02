@@ -1,0 +1,13 @@
+{
+  "name": "lese-raumschiff-3-tests",
+  "private": true,
+  "description": "Automatische Tests für Das Lese-Raumschiff 3. Gehört nicht ins fertige Spiel.",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:webkit": "playwright test --project=webkit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1"
+  }
+}

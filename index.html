@@ -1,0 +1,2614 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a1230">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Das Lese-Raumschiff 3: ein Lernspiel zum genauen Lesen und Prüfen von Sachtexten, Tabellen, Chats, Schaubildern und Karten. Kurs auf den Mond!">
+<title>Das Lese-Raumschiff 3</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1230'/%3E%3Ccircle cx='44' cy='44' r='16' fill='%23c9d2e3'/%3E%3Cpath d='M26 6c8 7 10 18 9 29H17C16 24 18 13 26 6z' fill='%23f3f6ff'/%3E%3Ccircle cx='26' cy='22' r='5' fill='%237ae7ff'/%3E%3Cpath d='M17 30l-7 11h7zM35 30l7 11h-7z' fill='%239fd0ff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a1230; --bg-2:#0f1a40; --panel:#15214a; --panel-2:#1d2c5e; --line:#5a6fb8;
+  --text:#f4f6ff; --muted:#cdd6f4; --accent:#ffd166; --accent-ink:#1c1433;
+  /* Akzentfarben Teil 3: Hellblau und Mondsilber (Variablennamen aus Teil 2) */
+  --orange:#9fd0ff; --orange-2:#c2e2ff; --rust:#8ea4c8; --sand:#dfe6f2;
+  --cyan:#7ae7ff; --ok:#8ff0b0; --ok-bg:#103f2b; --no:#ffc4ba; --no-bg:#4f1c27;
+  --paper:#fffaf0; --ink:#1b2236; --ink-muted:#4a5270; --mark:#ffe16b;
+  --screen:#06102a; --screen-ink:#bfe9ff;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+  --font-round: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (min-width:1600px){html{font-size:118.75%}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:1.125rem;line-height:1.5;min-height:100vh;min-height:100dvh;overflow-wrap:break-word;word-wrap:break-word}
+[hidden]{display:none!important}
+#stars{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1 0 auto;width:100%;max-width:66rem;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+@media (min-width:768px){main{padding:24px 32px 56px}}
+h1,h2,h3{font-family:var(--font-round);line-height:1.2;font-weight:800}
+h1{font-size:1.75rem;margin:.3em 0 .55em;-webkit-hyphens:manual;hyphens:manual}
+@media (min-width:768px){h1{font-size:2.2rem}}
+h2{font-size:1.35rem;margin:1.2em 0 .5em}
+h3{font-size:1.2rem;margin:0 0 .5em}
+p{margin:0 0 .8em}
+a{color:var(--cyan)}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
+:focus{outline:3px solid var(--accent);outline-offset:3px}
+:focus:not(:focus-visible){outline:none}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.muted{color:var(--muted)}
+.small{font-size:1rem}
+.center{text-align:center}
+.lead{font-size:1.2rem}
+.svg-wrap{display:inline-flex;line-height:0}
+.svg-wrap svg{display:block}
+.ico{width:1.2em;height:1.2em;flex:0 0 auto}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:.6em 1.25em;border-radius:999px;border:2px solid var(--orange);background:var(--orange);color:var(--accent-ink);font:inherit;font-weight:700;line-height:1.25;text-align:center;cursor:pointer;touch-action:manipulation;max-width:100%;-webkit-tap-highlight-color:transparent;text-decoration:none}
+.btn:hover{background:var(--orange-2);border-color:var(--orange-2)}
+.btn:active{transform:translateY(1px)}
+.btn-secondary{background:transparent;color:var(--text);border-color:#9fb1e8}
+.btn-secondary:hover{background:rgba(255,255,255,.08);border-color:#c3cff5}
+.btn-danger{background:#ffb3a7;border-color:#ffb3a7;color:#3a0b12}
+.btn-danger:hover{background:#ffc9c0;border-color:#ffc9c0}
+.btn-small{min-height:44px;padding:.4em 1em;font-size:1rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 8px;align-items:center}
+.actions.center{justify-content:center}
+.linklike{background:none;border:0;color:var(--muted);font:inherit;font-size:1rem;text-decoration:underline;cursor:pointer;min-height:44px;min-width:44px;padding:8px 12px}
+
+/* Kopfzeile */
+.topbar{background:rgba(8,14,38,.94);border-bottom:2px solid #2c3a72}
+.topbar-inner{max-width:66rem;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--font-round);font-weight:800;font-size:1.05rem;flex:1 1 auto;min-width:0}
+.brand .ico{color:var(--orange)}
+.brand-name{font-family:var(--font);font-weight:600;color:var(--muted);font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:479px){.brand-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}}
+.top-btns{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:560px){.top-btns .btn .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.top-btns .btn{padding:.4em .7em;min-width:48px}}
+.route{flex:1 1 100%;order:3}
+.route ol{list-style:none;margin:0;padding:18px 0 0;display:flex;justify-content:space-between;position:relative}
+.route ol::before{content:"";position:absolute;left:10%;right:10%;top:33px;border-top:2px dashed #6f86b8}
+.route li{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.route .dot{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #8296d4;background:#10204b;color:#c8d2f0}
+.route .dot .ico{width:17px;height:17px}
+.route .st-done .dot{background:var(--c);border-color:#fff;color:#14204a}
+.route .st-open .dot{border-color:var(--c);color:var(--c)}
+.route .lbl{font-size:.78rem;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.route .current .lbl{color:var(--accent);font-weight:700}
+.route .ship{position:absolute;top:-20px;left:50%;margin-left:-15px;width:30px;height:20px;color:var(--orange)}
+.route .ship svg{width:30px;height:20px}
+@media (max-width:420px){.route .lbl{font-size:.68rem}}
+
+/* LEO und Figuren */
+.leo{display:flex;gap:12px;align-items:flex-start;margin:8px 0 18px}
+.leo-figure{flex:0 0 auto;width:68px}
+.leo-figure svg{width:100%;height:auto}
+.leo-small .leo-figure{width:56px}
+@media (min-width:768px){.leo-figure{width:100px}.leo-small .leo-figure{width:74px}}
+.bubble{position:relative;flex:1 1 auto;min-width:0;background:#fff;color:var(--ink);border-radius:18px;padding:14px 18px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:1.15rem}
+.bubble::before{content:"";position:absolute;left:-11px;top:22px;border-style:solid;border-width:10px 12px 10px 0;border-color:transparent #fff transparent transparent}
+.bubble p:last-child,.bubble ol:last-child,.bubble ul:last-child{margin-bottom:0}
+.who{display:block;font-size:.95rem;font-weight:800;color:#1f4f8a;margin-bottom:2px}
+.leo-list{margin:.2em 0 .6em;padding-left:1.4em}
+.leo-list li{margin:.35em 0}
+.leo-antenna{animation:glow 2.4s ease-in-out infinite}
+.leo-eyes{animation:blink 5s infinite;transform-origin:60px 63px}
+@keyframes glow{50%{opacity:.45}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+
+/* Startseite */
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.hero-art{flex:0 0 auto;width:120px}
+.hero-art svg{width:100%;height:auto}
+.hero-text{flex:1 1 14rem;min-width:0}
+.hero h1{margin-bottom:.25em;font-size:2rem}
+.hero h1 .sub{display:block;font-size:.6em;color:var(--sand);margin-top:.2em}
+@media (min-width:768px){.hero-art{width:170px}.hero h1{font-size:2.8rem}}
+.profiles{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.profile{display:flex;gap:10px;align-items:stretch}
+.profile-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px;min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--text);font:inherit;cursor:pointer}
+.profile-main:hover{border-color:var(--orange)}
+.avatar{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:var(--sand);color:#2a1408;font-weight:800;font-size:1.3rem;display:flex;align-items:center;justify-content:center}
+.profile-text{display:flex;flex-direction:column;min-width:0}
+.profile-name{font-weight:800;font-size:1.2rem;overflow:hidden;text-overflow:ellipsis}
+.profile-status{color:var(--muted);font-size:1rem}
+.icon-btn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;min-height:64px;padding:6px;border-radius:16px;border:2px solid #7d8fc8;background:transparent;color:var(--text);font:inherit;font-size:.85rem;cursor:pointer}
+.icon-btn:hover{border-color:var(--no);color:var(--no)}
+.start-footer{margin-top:40px;padding-top:12px;border-top:1px solid #2c3a72;text-align:center}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:14px;background:#2d2a10;border:2px solid var(--accent);color:#fff6d6;margin:16px 0}
+.notice p{margin:0}
+
+/* Formulare */
+.form{max-width:32rem}
+.label{display:block;font-weight:700;margin:0 0 6px}
+.input{display:block;width:100%;font:inherit;font-size:1.25rem;min-height:52px;padding:10px 14px;border-radius:12px;border:2px solid #9fb1e8;background:#fff;color:var(--ink)}
+.input:focus{border-color:var(--accent)}
+.input-code{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.form-error{color:var(--no);font-weight:700;min-height:1.5em;margin:8px 0 0}
+.form-error:empty{min-height:0;margin:0}
+
+/* Flugroute */
+.map-grid{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:14px}
+.ecard{display:flex;align-items:center;gap:14px;width:100%;height:100%;text-align:left;padding:14px;border-radius:18px;border:2px solid var(--line);background:var(--panel);color:var(--text);font:inherit;cursor:pointer;min-height:104px}
+.ecard:hover{border-color:var(--orange)}
+.ecard[data-state="locked"]{border-style:dashed;background:#0f1a44}
+.ecard[data-state="locked"] .eicon{opacity:.55;filter:grayscale(.6)}
+.ecard[data-state="open"]{border-color:var(--orange);box-shadow:0 0 0 3px rgba(159,208,255,.3)}
+.eicon{width:72px;height:72px;flex:0 0 auto}
+.eicon svg{width:100%;height:100%}
+.ec-text{display:flex;flex-direction:column;min-width:0}
+.ec-kap{font-size:.95rem;color:var(--muted)}
+.ec-name{font-family:var(--font-round);font-size:1.35rem;font-weight:800;line-height:1.2}
+.ec-sorte{font-size:1rem;line-height:1.3}
+.chip{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:3px 10px;border-radius:999px;font-size:.95rem;font-weight:700;margin-top:6px;border:1px solid}
+.chip .ico{width:16px;height:16px}
+.chip-done{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.chip-open{background:#10284a;color:var(--orange-2);border-color:var(--orange)}
+.chip-locked{background:#1b2547;color:#c9d0ea;border-color:#7380ad}
+.chip-time{background:#1d2550;color:var(--muted);border-color:#5a6fb8}
+
+/* Etappe */
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--muted);font-size:1rem;margin:0 0 4px}
+.kicker .eicon{width:28px;height:28px}
+.kicker-skill{color:var(--text);font-weight:600}
+.kicker-step{margin-left:auto;font-size:.95rem}
+.prompt{font-size:1.25rem;font-weight:700;margin:4px 0 12px}
+.timechip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:#14244e;border:1px solid var(--sand);color:#eef2ff;font-weight:700;margin:0 0 12px}
+.timechip .ico{width:18px;height:18px}
+.view{position:relative;width:100%;border-radius:22px;overflow:hidden;border:4px solid #3a4c8a;background:#050a1e;box-shadow:0 10px 30px rgba(0,0,0,.35);margin:0 0 16px}
+.view::before{content:"";display:block;padding-top:40%}
+.view > .svg-wrap{position:absolute;top:0;left:0;width:100%;height:100%}
+.view > .svg-wrap svg{width:100%;height:100%}
+.view.tall::before{padding-top:56%}
+.echt{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:12px 16px;margin:14px 0;background:#172447;border:2px solid var(--sand);color:#eef2ff}
+.echt .ico{width:26px;height:26px;color:var(--sand);margin-top:2px}
+.echt p{margin:0}
+.echt strong{color:#c2e2ff}
+
+/* Anzeigen Schild und Treibstoff */
+.gauges{display:flex;flex-wrap:wrap;gap:10px 22px;margin:4px 0 14px;padding:10px 14px;border-radius:16px;background:#0c1638;border:2px solid #2f437e}
+.gauge{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gauge .ico{width:26px;height:26px}
+.g-schild .ico{color:#9fd7ff}
+.g-treibstoff .ico{color:var(--orange)}
+.g-label{font-weight:800}
+.g-cells{display:flex;gap:4px;padding:4px;border:2px solid #7d8fc8;border-radius:10px;background:#081230}
+.g-cell{width:22px;height:18px;border-radius:5px;background:#26346a}
+.g-schild .g-cell.full{background:#7ec8ff;box-shadow:inset 0 -5px 0 #3f8fd0}
+.g-treibstoff .g-cell.full{background:var(--orange);box-shadow:inset 0 -5px 0 #b85a1a}
+.g-num{font-family:var(--mono);font-weight:800}
+.gauge.flash .g-cells{animation:flash .5s ease-in-out 2}
+@keyframes flash{50%{border-color:var(--no);background:#3a1020}}
+
+/* Logbuch (Lesetext) */
+.paper{background:var(--paper);color:var(--ink);border-radius:20px;padding:20px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);margin:0 auto 20px;max-width:46rem}
+@media (min-width:768px){.paper{padding:32px 40px}}
+.paper-title{font-size:1.5rem;margin:0 0 .9em;color:#1c2f5e}
+.para{display:flex;gap:.6em;align-items:flex-start;margin:0 0 1.05em;border-radius:12px}
+.para-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.para-body{flex:1 1 auto;min-width:0}
+.para-nr{flex:0 0 auto;min-width:1.9em;height:1.9em;border-radius:50%;background:#e3e8f8;color:#22306a;font-weight:800;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;margin-top:.3em}
+.para-text{font-size:1.25rem;line-height:1.7;margin:0;max-width:34em;min-width:0}
+@media (min-width:768px){.para-text{font-size:1.3125rem}}
+.para.hl,.hl-row{background:#fff1b8;box-shadow:0 0 0 8px #fff1b8}
+.hl-tag{display:inline-block;font-size:.95rem;font-weight:800;color:#5a3c00;background:#ffd166;border-radius:8px;padding:0 8px;margin-bottom:4px}
+.speak{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:2px solid #6f8fc9;background:#fff;color:#1f3f7a;cursor:pointer;padding:0}
+.speak .ico{width:22px;height:22px}
+.speak[aria-pressed="true"]{background:#1f3f7a;color:#fff}
+.speak-wide{width:auto;border-radius:999px;padding:0 14px;gap:6px;font:inherit;font-size:1rem;font-weight:700}
+.wort{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 1px;margin:0;border:0;border-bottom:3px dotted #2a4bc2;border-radius:4px;background:transparent;color:inherit;font:inherit;font-weight:700;line-height:1.2;cursor:pointer;vertical-align:baseline}
+.wort:hover{background:#e5edff}
+.wort.seen{border-bottom-style:solid;border-bottom-color:#1f7a45}
+.grafik{margin:24px 0 0;padding:16px;border-radius:16px;border:2px solid #cfd8ec;background:#fbfcff}
+.grafik h3{color:#1c2f5e;font-size:1.25rem}
+.grafik.hl-row{box-shadow:0 0 0 6px #ffd166}
+.g-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.g-list li{display:flex;gap:10px;align-items:flex-start;font-size:1.2rem;line-height:1.55;padding:4px 6px;border-radius:10px}
+.g-nr{flex:0 0 auto;min-width:1.9em;height:1.9em;border-radius:8px;background:#22306a;color:#fff;font-weight:800;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;margin-top:.15em}
+.g-box{flex:0 0 auto;width:1.4em;height:1.4em;border:3px solid #5a6a8a;border-radius:6px;margin-top:.2em;background:#fff}
+.g-text{flex:1 1 auto;min-width:0}
+.g-warn{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#fff1b8;border:2px solid #b78a00;font-weight:700;font-size:1.15rem}
+.g-warn .ico{width:26px;height:26px;color:#8a5a00}
+.g-check{background:#fdfbf2;border-color:#b9a37a;border-top-width:14px}
+.g-funk{background:#f3f8ff;border-color:#7d97d0}
+.g-funkhead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-family:var(--mono);font-size:1rem;font-weight:700;color:#24366e;border-bottom:2px dashed #7d97d0;padding-bottom:8px;margin-bottom:10px}
+.g-funkhead .ico{width:22px;height:22px}
+.g-rules{background:#f7f2ff;border-color:#9a83d0}
+.diag{display:flex;align-items:flex-end;gap:6px;height:230px;padding:30px 4px 0;border-left:3px solid #1b2236;border-bottom:3px solid #1b2236;margin:10px 0 0}
+.diag-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border-radius:8px 8px 0 0}
+.diag-val{font-weight:800;font-size:1rem;line-height:1.1;text-align:center;color:#1b2236}
+.diag-bar{width:72%;max-width:56px;background:#3d6fd6;border-radius:6px 6px 0 0;margin-top:4px;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px)}
+.diag-x{display:flex;gap:6px;padding:4px 4px 0 7px}
+.diag-x span{flex:1 1 0;min-width:0;text-align:center;font-size:.85rem;line-height:1.2;font-weight:700}
+.diag-axis{font-size:.95rem;color:var(--ink-muted);margin:6px 0 0}
+.diag-col.hl-row{background:#fff1b8;box-shadow:0 0 0 4px #fff1b8}
+.mapbox{position:relative;width:100%;border-radius:14px;overflow:hidden;border:3px solid #3b4f93;background:#0b1433}
+.mapbox::before{content:"";display:block;padding-top:60%}
+.mapbox > .svg-wrap{position:absolute;top:0;left:0;width:100%;height:100%}
+.mapbox > .svg-wrap svg{width:100%;height:100%}
+.map-legend{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))}
+.map-legend li{padding:8px 10px;border-radius:12px;background:#fff;border:2px solid #e2cdb8;font-size:1.15rem;line-height:1.45}
+.map-legend strong{display:block;font-size:1.15rem;color:#5a220a}
+.symbols{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:.95rem;color:var(--ink-muted)}
+.symbols span{display:inline-flex;align-items:center;gap:6px}
+.symbols svg{width:28px;height:20px}
+
+/* Auswahl-Antworten */
+.opts{display:grid;gap:12px;margin:12px 0;max-width:50rem}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:1.15rem;line-height:1.35;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.opt:hover{border-color:var(--orange)}
+.opt-key{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:2px solid #9fb1e8;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.opt-key .ico{width:20px;height:20px}
+.opt-text{flex:1 1 auto;min-width:0}
+.opt-state{flex:0 0 auto;font-weight:800;font-size:1rem}
+.opt-state:empty{display:none}
+.opt.is-correct{border-color:var(--ok);background:var(--ok-bg)}
+.opt.is-correct .opt-key{background:var(--ok);border-color:var(--ok);color:#06311d}
+.opt.is-wrong{border-color:var(--no);background:var(--no-bg)}
+.opt.is-wrong .opt-key{background:var(--no);border-color:var(--no);color:#3a0b12}
+.opt[aria-disabled="true"]{cursor:default}
+.opt[aria-disabled="true"]:not(.is-correct):not(.is-wrong){opacity:.6}
+.feedback{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:12px 16px;margin:12px 0;border:2px solid;font-size:1.1rem}
+.feedback p{margin:0}
+.feedback .ico{width:26px;height:26px;margin-top:1px}
+.feedback.ok{border-color:var(--ok);background:var(--ok-bg)}
+.feedback.no{border-color:var(--no);background:var(--no-bg)}
+.feedback.info{border-color:#9fb1e8;background:var(--panel)}
+.status{font-weight:700;color:var(--muted);margin:8px 0}
+.hint-box{background:#fff;color:var(--ink);border-radius:16px;padding:14px 18px;margin:8px 0 16px;border-left:8px solid var(--orange)}
+.hint-box h2{margin:0 0 6px;font-size:1.2rem;color:#1c2f5e}
+.hint-box p:last-child{margin-bottom:0}
+
+/* Steuerpult */
+.console{background:linear-gradient(180deg,#1a2858,#111c44);border:3px solid #3b4f93;border-radius:22px;padding:16px;margin:0 0 14px;box-shadow:inset 0 4px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.3)}
+.console h2{margin:0 0 10px;font-size:1.2rem;color:var(--sand)}
+.bc{font-family:var(--mono);background:var(--screen);color:var(--screen-ink);border:2px solid #2d4a8a;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:1.05rem;line-height:1.5}
+.bc p{margin:0}
+.bc .bc-ok{color:var(--ok)}
+.bc .bc-warn{color:var(--accent)}
+.switches{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr))}
+.switch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;padding:10px 8px;border-radius:16px;border:2px solid #7d8fc8;background:#0c163a;color:var(--text);font:inherit;font-weight:700;line-height:1.25;text-align:center;cursor:pointer}
+.switch:hover{border-color:var(--orange)}
+.switch svg{width:46px;height:46px}
+.sw-state{font-size:.95rem;font-weight:800;color:var(--muted)}
+.switch[data-state="on"]{border-color:var(--ok);background:#0f2f24}
+.switch[data-state="on"] .sw-state{color:var(--ok)}
+.switch[data-state="wait"]{border-color:var(--accent);background:#2b2510}
+.switch[data-state="wait"] .sw-state{color:var(--accent)}
+.slots{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.slot{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border-radius:14px;border:2px dashed #9fb1e8;background:#0c163a;color:var(--text);font:inherit;font-size:1.1rem;text-align:left;cursor:pointer}
+.slot.filled{border-style:solid;border-color:var(--orange);background:#2a1a12}
+.slot-nr{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:var(--sand);color:#2a1408;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.slot-empty{color:var(--muted);font-style:italic}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))}
+.card{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 14px;border-radius:14px;border:2px solid #c3cff5;background:#f6f8ff;color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;text-align:left;cursor:pointer}
+.card:hover{border-color:var(--orange)}
+.card[aria-disabled="true"]{opacity:.4;cursor:default}
+.dirs{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.dir{flex:1 1 9rem;display:flex;align-items:center;justify-content:center;gap:10px;min-height:72px;border-radius:16px;border:2px solid #9fb1e8;background:#0c163a;color:var(--text);font:inherit;font-weight:800;font-size:1.2rem;cursor:pointer}
+.dir svg{width:36px;height:36px}
+.dir[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:var(--accent-ink)}
+.stepper{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.stepper .btn{min-width:56px;font-size:1.5rem;padding:.2em .6em}
+.step-val{min-width:7.5rem;text-align:center;font-family:var(--mono);font-size:1.4rem;font-weight:800;background:var(--screen);color:var(--screen-ink);border:2px solid #2d4a8a;border-radius:12px;padding:8px 10px}
+.land-steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,12rem),1fr));margin:0 0 10px}
+.lstep{display:flex;align-items:center;justify-content:center;gap:10px;min-height:76px;padding:10px;border-radius:16px;border:2px solid #9fb1e8;background:#0c163a;color:var(--text);font:inherit;font-weight:800;font-size:1.1rem;text-align:center;cursor:pointer}
+.lstep svg{width:34px;height:34px;flex:0 0 auto}
+.lstep[data-done="true"]{border-color:var(--ok);background:#0f2f24;cursor:default}
+.platz{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:2px 4px;border-radius:14px;border:3px solid #fff;background:rgba(10,16,40,.82);color:#fff;font:inherit;font-weight:800;font-size:.95rem;line-height:1.1;cursor:pointer;transform:translate(-50%,-50%)}
+.platz .pl-letter{font-size:1.3rem}
+.platz[aria-pressed="true"]{background:var(--orange);border-color:#fff;color:var(--accent-ink);box-shadow:0 0 0 4px var(--accent)}
+.alt{font-family:var(--mono);font-size:1.2rem;font-weight:800}
+
+/* Kontrolllampen */
+.lamps{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:6px 0 14px}
+.lamp-row{display:flex;gap:8px;padding:6px 8px;border:3px solid #9fb3e6;border-radius:14px;background:#0b1a40}
+.lamp{width:38px;height:38px;border-radius:50%;background:#2a3566;border:3px solid #56679c;display:flex;align-items:center;justify-content:center;color:#06311d}
+.lamp .ico{width:22px;height:22px;visibility:hidden}
+.lamp.on{background:var(--ok);border-color:#d8ffe8;box-shadow:0 0 12px rgba(143,240,176,.7)}
+.lamp.on .ico{visibility:visible}
+.lamp-text{display:flex;flex-direction:column;line-height:1.25}
+.lamp-label{font-weight:800}
+.lamp-goal{font-size:.95rem;color:var(--muted)}
+.check-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.question{font-size:1.5rem;margin:.4em 0 .6em}
+@media (min-width:768px){.question{font-size:1.85rem}}
+.level{display:inline-block;font-size:.9rem;font-weight:700;color:var(--sand);margin:0}
+
+/* Speichercode */
+.code-box{display:block;width:max-content;max-width:100%;margin:12px auto;padding:14px 20px;border-radius:18px;border:4px dashed var(--orange);background:#fff;color:#111a3a;font-family:var(--mono);font-size:2rem;font-weight:800;letter-spacing:.08em;text-align:center;white-space:nowrap}
+@media (min-width:400px){.code-box{font-size:2.4rem}}
+@media (min-width:768px){.code-box{font-size:3.2rem;padding:18px 32px}}
+
+/* Urkunde */
+.cert{position:relative;background:#f8faff;color:var(--ink);border-radius:10px;padding:26px 18px;text-align:center;border:10px double #8ea4c8;max-width:46rem;margin:0 auto 20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+@media (min-width:768px){.cert{padding:38px 48px}}
+.cert-art{width:150px;margin:0 auto 4px}
+.cert-art svg{width:100%;height:auto}
+.cert h1{color:#22306a;font-size:2.4rem;letter-spacing:.08em;text-transform:uppercase;margin:.1em 0 .4em}
+@media (min-width:768px){.cert h1{font-size:3.2rem}}
+.cert-name{display:inline-block;max-width:100%;font-family:var(--font-round);font-size:2rem;font-weight:800;color:#0e1840;border-bottom:3px solid #9fd0ff;padding:0 .3em;margin:.1em 0 .4em}
+@media (min-width:768px){.cert-name{font-size:2.6rem}}
+.cert-title{font-family:var(--font-round);font-size:1.8rem;font-weight:800;color:#2f5fa8;margin:.2em 0 .5em}
+.cert-steps{list-style:none;margin:12px auto;padding:0;max-width:32rem;text-align:left}
+.cert-steps li{display:flex;align-items:flex-start;gap:10px;margin:6px 0;font-size:1.05rem}
+.cert-steps .ico{color:#1f9a55;width:22px;height:22px;margin-top:2px}
+.cert-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-top:18px;padding-top:14px;border-top:1px solid #d6dcec;font-size:1.05rem;text-align:left}
+.cert-foot strong{display:block;font-size:.9rem;color:var(--ink-muted)}
+.cert-code{font-family:var(--mono);font-weight:800;letter-spacing:.06em}
+.cert-sign{display:flex;align-items:center;gap:8px}
+.cert-sign svg{width:40px;height:auto}
+
+/* Lehrkräfte */
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px;margin:16px 0}
+.panel h2{margin-top:0}
+.ch-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ch-list li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #2c4590}
+.ch-list li:last-child{border-bottom:0}
+.ch-list .eicon{width:44px;height:44px}
+.ch-list strong{display:block}
+.ch-list .t-meta{display:block;color:var(--muted);font-size:1rem;margin-top:4px}
+.code-result{margin-top:12px}
+.code-result ul{margin:6px 0 0;padding-left:0;list-style:none}
+.code-result li{display:flex;gap:8px;align-items:center;margin:4px 0}
+.code-result .ico{width:20px;height:20px}
+.tprofiles{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tprofiles li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border-radius:12px;background:#0f2253}
+.tp-name{font-weight:800}
+
+/* Fenster */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,8,24,.8)}
+.modal-panel{width:100%;max-width:34rem;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg-2);border:2px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal-panel.wide{max-width:50rem}
+.modal-title{margin:0 0 12px;font-size:1.45rem}
+.modal-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:16px}
+.modal-panel .paper{box-shadow:none;margin-bottom:0}
+body.modal-open{overflow:hidden}
+.word-card{background:var(--paper);color:var(--ink);border-radius:14px;padding:14px 16px;font-size:1.2rem;line-height:1.55}
+.word-card p:last-child{margin:0}
+.wlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wlist li{background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:1.1rem;line-height:1.5}
+.wlist strong{display:block;font-size:1.15rem;color:#1c2f5e}
+.wlist .w-et{display:block;font-size:.9rem;color:var(--ink-muted)}
+.tools{display:grid;gap:10px}
+
+/* Missionen (Point-and-Click) */
+.scene-wrap{display:grid;gap:14px;align-items:start;margin-bottom:12px}
+@media (min-width:900px){.scene-wrap{grid-template-columns:minmax(0,1.55fr) minmax(17rem,1fr)}}
+.scene{position:relative;width:100%;border-radius:18px;overflow:hidden;border:3px solid #3a4c8a;background:#050a1e;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.scene::before{content:"";display:block;padding-top:60%}
+.scene-art{position:absolute;top:0;left:0;width:100%;height:100%}
+.scene-art svg{width:100%;height:100%}
+.hs{position:absolute;display:block;padding:0;margin:0;min-width:44px;min-height:44px;border:3px dashed transparent;border-radius:14px;background:transparent;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hs:hover{border-color:rgba(255,209,102,.85);background:rgba(255,209,102,.1)}
+.hs[aria-pressed="true"]{border:3px solid var(--accent);background:rgba(255,209,102,.16)}
+.hs-label{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);white-space:nowrap;background:rgba(6,14,38,.9);color:#fff;font-size:.8rem;font-weight:700;line-height:1.35;padding:1px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);pointer-events:none}
+@media (max-width:520px){.hs-label{font-size:.66rem;padding:0 5px}}
+.scene-panel{display:grid;gap:12px;min-width:0}
+.scene-panel .actions{margin:0}
+.story{background:#fff;color:var(--ink);border-radius:16px;padding:12px 16px;font-size:1.1rem;min-height:4em}
+.story p{margin:0 0 .45em}
+.story p:last-child{margin:0}
+.story strong{color:#1f4f8a}
+.act-title{font-weight:700;margin:0 0 8px}
+.act-row{display:flex;flex-wrap:wrap;gap:8px}
+.dlg-opts{margin:0}
+.dlg-opts .opt{font-size:1.05rem;min-height:48px;padding:8px 12px}
+.bag{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;border:2px dashed #7d8fc8}
+.bag-title{font-weight:800}
+.bag-item{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border-radius:999px;padding:3px 12px 3px 6px;font-weight:700}
+.bag-item svg,.act-item svg{width:28px;height:28px}
+
+/* Neue Grafiken in Teil 3: Flugplan, Bordchat, Bahnskizze, Landekarte */
+.g-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.g-head h3{margin:0}
+.g-scroll{overflow-x:auto}
+.g-table{width:100%;border-collapse:collapse;font-size:1.15rem;line-height:1.45}
+.g-table th{text-align:left;background:#22306a;color:#fff;padding:8px 10px;font-size:1rem}
+.g-table td{padding:8px 10px;border-bottom:1px solid #d6dcec;vertical-align:top}
+.g-table td.zeit{font-family:var(--mono);font-weight:800;white-space:nowrap}
+.g-table tr.hl-row td{background:#fff1b8}
+.g-note{font-size:1rem;color:var(--ink-muted);margin:8px 0 0}
+.chat-head{display:flex;align-items:center;gap:8px;font-weight:800;color:#22306a;margin:0 0 10px}
+.chat-head .ico{width:22px;height:22px}
+.chat{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.chat li{display:flex;gap:10px;align-items:flex-start;padding:4px;border-radius:12px}
+.chat-av{flex:0 0 auto;width:44px}
+.chat-av svg{width:44px;height:auto}
+.chat-bub{flex:1 1 auto;min-width:0;background:#e8f1ff;border:2px solid #b9cdf0;border-radius:4px 16px 16px 16px;padding:8px 12px;font-size:1.15rem;line-height:1.5}
+.chat-meta{display:block;font-size:.9rem;font-weight:700;color:#3a4a7a}
+.legend-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))}
+.legend-list li{padding:8px 10px;border-radius:12px;background:#fff;border:2px solid #d6dcec;font-size:1.15rem;line-height:1.45}
+.legend-list strong{display:block;font-size:1.15rem;color:#1c2f5e}
+.raster{display:grid;grid-template-columns:26px repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(64px,1fr));gap:4px;max-width:32rem;margin:6px auto 0}
+.r-head{display:flex;align-items:center;justify-content:center;font-weight:800;color:#22306a;min-height:24px}
+.r-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;min-width:44px;padding:14px 2px 4px;border-radius:10px;border:2px solid #8a93ad;font:inherit;font-size:.85rem;font-weight:700;line-height:1.1;color:#1b2236;text-align:center}
+.r-cell .ico{width:20px;height:20px}
+.r-cell.l-sonne{background:#fff4c2}
+.r-cell.l-schatten{background:#b3bacb}
+.r-cell.g-krater{background:#1d2340;color:#fff;border-color:#7d8bb8}
+.r-id{position:absolute;top:2px;left:5px;font-size:.72rem;opacity:.8}
+.r-cell.hl-cell{box-shadow:0 0 0 4px #ffd166}
+button.r-cell{cursor:pointer}
+button.r-cell[aria-pressed="true"]{outline:4px solid var(--accent);outline-offset:1px}
+.r-legend{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));font-size:1.1rem;line-height:1.35}
+.r-legend li{display:flex;align-items:center;gap:8px}
+.r-swatch{flex:0 0 auto;width:34px;height:28px;border-radius:6px;border:2px solid #8a93ad;background:#fff;display:inline-flex;align-items:center;justify-content:center}
+.r-swatch.sonne{background:#fff4c2}
+.r-swatch.schatten{background:#b3bacb}
+.r-swatch.krater{background:#1d2340}
+.r-swatch .ico{width:20px;height:20px}
+.console .r-head{color:var(--sand)}
+.sort-list{list-style:none;margin:12px 0;padding:0;display:grid;gap:12px}
+.sort-card{padding:14px;border-radius:16px;border:2px solid var(--line);background:#0c163a}
+.sort-card.is-correct{border-color:var(--ok)}
+.sort-card.is-wrong{border-color:var(--no)}
+.sort-q{font-size:1.2rem;font-weight:700;margin:0 0 10px}
+.sort-q .chat-meta{color:var(--muted)}
+.choice-row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+.punkt-row .choice{flex:1 1 6.5rem}
+.bp-ring{opacity:0}
+.bp.sel .bp-ring{opacity:1}
+.bp.sel .bp-c{fill:#9fd0ff}
+.choice{flex:1 1 9rem;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:8px 14px;border-radius:12px;border:2px solid #9fb1e8;background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer;text-align:center}
+.choice:hover{border-color:var(--orange)}
+.choice[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:var(--accent-ink)}
+.sys-state{font-family:var(--mono)}
+.result-line{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;font-weight:600}
+.result-line .ico{width:22px;height:22px;margin-top:2px}
+.result-line.ok{color:var(--ok)}
+.result-line.no{color:var(--no)}
+
+/* Animationen (Grundzustand ist immer das Endbild) */
+.funkeln{animation:funkeln 1.6s ease-in-out infinite}
+@keyframes funkeln{50%{opacity:.15}}
+.drift{animation:drift 3s linear infinite}
+@keyframes drift{from{transform:translateX(60px)}to{transform:translateX(-60px)}}
+.blinklamp{animation:blinklamp 1s steps(2,start) infinite}
+@keyframes blinklamp{50%{opacity:.35}}
+.lift{animation:lift 3s cubic-bezier(.55,0,.75,.4) .4s both}
+@keyframes lift{0%{transform:translateY(300px)}15%{transform:translateY(304px)}100%{transform:none}}
+.flame{animation:flicker .18s ease-in-out infinite alternate}
+@keyframes flicker{from{opacity:.75}to{opacity:1}}
+.land{animation:land 3s cubic-bezier(.2,.6,.3,1) .3s both}
+/* Nach dem Aufsetzen ist das Triebwerk aus: Grundzustand ohne Flamme */
+.land .flame{opacity:0;animation:flameout 3.4s linear}
+@keyframes flameout{from{opacity:1}92%{opacity:.85}to{opacity:0}}
+@keyframes land{from{transform:translateY(-420px)}to{transform:none}}
+.dust{animation:dust 1.6s ease-out 3s both;transform-box:fill-box;transform-origin:center}
+@keyframes dust{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.course{animation:course 2.2s ease-in-out .3s both}
+@keyframes course{from{transform:translateX(-160px)}to{transform:none}}
+.screen{animation:fadein .35s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tw{animation:twinkle 4s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.2}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+@media print{
+  @page{margin:12mm}
+  html,body{background:#fff!important;color:#000!important}
+  #stars,#topbar,#modal-root,#live,.no-print{display:none!important}
+  main{padding:0!important;max-width:none!important}
+  .screen{animation:none!important}
+  .cert{box-shadow:none!important;max-width:none;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;page-break-inside:avoid;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<svg id="stars" aria-hidden="true" focusable="false"></svg>
+<div id="app">
+  <header id="topbar" class="topbar no-print" hidden></header>
+  <main id="main"><p>Das Spiel wird geladen …</p></main>
+</div>
+<div id="modal-root"></div>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<noscript><p style="padding:16px;color:#fff">Bitte schalte JavaScript ein. Ohne JavaScript funktioniert das Lese-Raumschiff 3 nicht.</p></noscript>
+<script src="data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var main = document.getElementById('main');
+  var D = window.MOND_DATA;
+  if (!D || !D.etappen) {
+    main.innerHTML = (window.LESE_DATA || window.MARS_DATA)
+      ? '<p style="font-size:1.2rem">Hier liegt die Datei <strong>data.js</strong> aus einem anderen Teil des Lese-Raumschiffs. Bitte lade die <strong>data.js</strong> aus Teil 3 zusammen mit dieser <strong>index.html</strong> in denselben Ordner hoch.</p>'
+      : '<p style="font-size:1.2rem">Die Datei <strong>data.js</strong> wurde nicht gefunden. Bitte lade <strong>index.html</strong> und <strong>data.js</strong> zusammen in denselben Ordner hoch.</p>';
+    return;
+  }
+  var ET = D.etappen;
+  var uid = 0;
+
+  /* ================================================================
+     Hilfsfunktionen
+     ================================================================ */
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) {
+      for (var k in attrs) {
+        if (!Object.prototype.hasOwnProperty.call(attrs, k)) continue;
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k === 'on') { for (var ev in v) { if (Object.prototype.hasOwnProperty.call(v, ev)) el.addEventListener(ev, v[ev]); } }
+        else if (v === true) el.setAttribute(k, '');
+        else el.setAttribute(k, String(v));
+      }
+    }
+    for (var i = 2; i < arguments.length; i++) add(el, arguments[i]);
+    return el;
+  }
+  function add(el, c) {
+    if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) { for (var i = 0; i < c.length; i++) add(el, c[i]); return; }
+    if (typeof c === 'string' || typeof c === 'number') el.appendChild(document.createTextNode(String(c)));
+    else el.appendChild(c);
+  }
+  /* Nur für eigene, feste SVG-Grafiken (nie für Eingaben der Kinder). */
+  function svgEl(markup, cls) {
+    var s = document.createElement('span');
+    s.className = 'svg-wrap' + (cls ? ' ' + cls : '');
+    s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = markup;
+    return s;
+  }
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function focusEl(el) { if (!el) return; try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} } }
+  function reveal(el) {
+    if (!el || !el.getBoundingClientRect) return;
+    var r = el.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    if (r.top >= 0 && r.bottom <= vh) return;
+    try { el.scrollIntoView({ block: 'nearest', behavior: prefersReduced() ? 'auto' : 'smooth' }); } catch (e) { try { el.scrollIntoView(false); } catch (e2) {} }
+  }
+  function prefersReduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  function announce(t) { var l = document.getElementById('live'); l.textContent = ''; setTimeout(function () { l.textContent = t; }, 30); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function formatDate(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return formatDate(todayISO()); return m[3] + '.' + m[2] + '.' + m[1]; }
+  function lower(s) { try { return String(s).toLocaleLowerCase('de'); } catch (e) { return String(s).toLowerCase(); } }
+  function unique(a) { var o = []; a.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o; }
+  function joinAnd(list) { if (list.length < 2) return list.join(''); return list.slice(0, -1).join(', ') + ' und ' + list[list.length - 1]; }
+  function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  /* ================================================================
+     Symbole und Figuren (selbst gezeichnete SVGs)
+     ================================================================ */
+  var ICON = {
+    check: '<svg viewBox="0 0 24 24" class="ico"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cross: '<svg viewBox="0 0 24 24" class="ico"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" class="ico"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+    ring: '<svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" class="ico"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    book: '<svg viewBox="0 0 24 24" class="ico"><path d="M3.5 5.5C3.5 4.7 4.2 4 5 4h6v15.5H5c-.8 0-1.5-.7-1.5-1.5zM13 4h6c.8 0 1.5.7 1.5 1.5V18c0 .8-.7 1.5-1.5 1.5h-6z" fill="currentColor"/></svg>',
+    key: '<svg viewBox="0 0 24 24" class="ico"><circle cx="8" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12.2 12H21M18.5 12v3.5M15.5 12v2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" class="ico"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    minus: '<svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" class="ico"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    route: '<svg viewBox="0 0 24 24" class="ico"><circle cx="5" cy="18" r="2.6" fill="currentColor"/><circle cx="19" cy="6" r="3.2" fill="currentColor"/><path d="M7 16.5C11 15 9 9 16.2 7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.5 2.5"/></svg>',
+    rocket: '<svg viewBox="0 0 24 24" class="ico"><path d="M12 2c4 3.5 5 8 4.5 13h-9C7 10 8 5.5 12 2z" fill="currentColor"/><path d="M7.5 12L4 17h3.7M16.5 12l3.5 5h-3.7M10 17h4l-2 5z" fill="currentColor"/></svg>',
+    ship: '<svg viewBox="0 0 36 24"><path d="M34 12c-5 4.5-11 5.5-19 5V7c8-.5 14 .5 19 5z" fill="currentColor"/><path d="M15 7L8 2v6zM15 17L8 22v-6z" fill="currentColor"/><path d="M8 9.5H1l3 2.5-3 2.5h7z" fill="#ffd166"/><circle cx="25" cy="12" r="2.6" fill="#0a1230"/></svg>',
+    retry: '<svg viewBox="0 0 24 24" class="ico"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M18 3v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    print: '<svg viewBox="0 0 24 24" class="ico"><path d="M7 9V3.5h10V9M7 17H4.5V10.5c0-.8.7-1.5 1.5-1.5h12c.8 0 1.5.7 1.5 1.5V17H17M7 14h10v6.5H7z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+    user: '<svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c.5-4.5 4-7 8-7s7.5 2.5 8 7z" fill="currentColor"/></svg>',
+    info: '<svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M12 10.5v6.5" stroke="#1c1433" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.5" fill="#1c1433"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" class="ico"><path d="M12 3l10 18H2z" fill="currentColor"/><path d="M12 9.5v5.5" stroke="#1c1433" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="18" r="1.4" fill="#1c1433"/></svg>',
+    star: '<svg viewBox="0 0 24 24" class="ico"><path d="M12 2.8l2.8 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3L2.9 9.4l6.3-.8z" fill="currentColor"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" class="ico"><path d="M4 20l1-4.5L15.5 5l3.5 3.5L8.5 19z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v5.5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" class="ico"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    words: '<svg viewBox="0 0 24 24" class="ico"><path d="M5 3.5h11.5L19 6v14.5H5z" fill="currentColor"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="#1c1433" stroke-width="2" stroke-linecap="round"/></svg>',
+    tools: '<svg viewBox="0 0 24 24" class="ico"><rect x="2.5" y="8" width="19" height="12" rx="2.5" fill="currentColor"/><path d="M8.5 8V5.5h7V8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M2.5 13h19" stroke="#1c1433" stroke-width="1.8"/><rect x="10.5" y="11.5" width="3" height="3" rx="1" fill="#1c1433"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" class="ico"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>',
+    question: '<svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.9.4-1.3 1-1.3 1.9v.6" fill="none" stroke="#1c1433" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="#1c1433"/></svg>',
+    marker: '<svg viewBox="0 0 24 24" class="ico"><g transform="rotate(-35 12 12)"><rect x="8.5" y="2" width="7" height="13" rx="1.5" fill="currentColor"/><path d="M9 15h6l-1.5 4.5h-3z" fill="currentColor"/></g><path d="M3 21.5h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    list: '<svg viewBox="0 0 24 24" class="ico"><circle cx="5" cy="6.5" r="1.8" fill="currentColor"/><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="5" cy="17.5" r="1.8" fill="currentColor"/><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" class="ico"><path d="M12 2.5l8 3v6c0 5-3.5 8.7-8 10-4.5-1.3-8-5-8-10v-6z" fill="currentColor"/></svg>',
+    fuel: '<svg viewBox="0 0 24 24" class="ico"><path d="M12 2.5c3.5 4.6 6 8 6 11.5a6 6 0 0 1-12 0c0-3.5 2.5-6.9 6-11.5z" fill="currentColor"/></svg>',
+    radio: '<svg viewBox="0 0 24 24" class="ico"><rect x="3" y="9" width="18" height="12" rx="2.5" fill="currentColor"/><path d="M16 9l3-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="15" r="3" fill="#f3f8ff"/><path d="M6 13h5M6 16.5h5" stroke="#f3f8ff" stroke-width="1.8"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" class="ico"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>',
+    left: '<svg viewBox="0 0 24 24" class="ico"><path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    right: '<svg viewBox="0 0 24 24" class="ico"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  var TOOL_ICON = { ueberfliegen: ICON.eye, fragen: ICON.question, klaeren: ICON.words, markieren: ICON.marker, zusammenfassen: ICON.list };
+
+  /* LEO mit Funk-Headset. Stimmungen: normal, staunen, warnen, jubeln */
+  function leoInner(mood) {
+    mood = mood || 'normal';
+    var eyes, mouth, extra = '', antenna = mood === 'warnen' ? '#ff8a3c' : '#ffd166', chest = mood === 'warnen' ? '#ffd166' : '#f08a3c';
+    if (mood === 'staunen') {
+      eyes = '<g class="leo-eyes"><circle cx="46" cy="63" r="10" fill="#7ae7ff"/><circle cx="74" cy="63" r="10" fill="#7ae7ff"/><circle cx="49" cy="60" r="3" fill="#fff"/><circle cx="77" cy="60" r="3" fill="#fff"/></g>';
+      mouth = '<ellipse cx="60" cy="82" rx="6" ry="7" fill="none" stroke="#7ae7ff" stroke-width="4"/>';
+    } else if (mood === 'warnen') {
+      eyes = '<g class="leo-eyes"><ellipse cx="46" cy="65" rx="7" ry="6" fill="#ffd166"/><ellipse cx="74" cy="65" rx="7" ry="6" fill="#ffd166"/></g><path d="M37 53l16 5M83 53l-16 5" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>';
+      mouth = '<path d="M49 82 H71" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>';
+    } else if (mood === 'jubeln') {
+      eyes = '<path d="M38 66 Q46 55 54 66M66 66 Q74 55 82 66" fill="none" stroke="#7ae7ff" stroke-width="5" stroke-linecap="round"/>';
+      mouth = '<path d="M45 76 Q60 92 75 76 Z" fill="#7ae7ff"/>';
+      extra = '<path d="M32 116 L12 96M88 116 L108 96" stroke="#9fb3d9" stroke-width="7" stroke-linecap="round"/><circle cx="11" cy="94" r="6" fill="#e8effc" stroke="#9fb3d9" stroke-width="2"/><circle cx="109" cy="94" r="6" fill="#e8effc" stroke="#9fb3d9" stroke-width="2"/>';
+    } else {
+      eyes = '<g class="leo-eyes"><ellipse cx="46" cy="63" rx="7.5" ry="9" fill="#7ae7ff"/><ellipse cx="74" cy="63" rx="7.5" ry="9" fill="#7ae7ff"/><circle cx="48.5" cy="60" r="2.4" fill="#fff"/><circle cx="76.5" cy="60" r="2.4" fill="#fff"/></g>';
+      mouth = '<path d="M47 78 Q60 87 73 78" stroke="#7ae7ff" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    }
+    return '<line x1="60" y1="20" x2="60" y2="36" stroke="#9fb3d9" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle class="leo-antenna" cx="60" cy="14" r="8" fill="' + antenna + '"/>' + extra +
+      '<path d="M14 58 Q14 24 60 24 Q106 24 106 58" fill="none" stroke="#2c3d7a" stroke-width="6" stroke-linecap="round"/>' +
+      '<rect x="16" y="34" width="88" height="70" rx="24" fill="#e8effc" stroke="#9fb3d9" stroke-width="3"/>' +
+      '<rect x="27" y="45" width="66" height="47" rx="15" fill="#0e2550"/>' + eyes + mouth +
+      '<rect x="5" y="52" width="16" height="30" rx="7" fill="#2c3d7a" stroke="#9fb3d9" stroke-width="2"/><rect x="99" y="52" width="16" height="30" rx="7" fill="#2c3d7a" stroke="#9fb3d9" stroke-width="2"/>' +
+      '<path d="M107 80 Q107 99 86 99" fill="none" stroke="#2c3d7a" stroke-width="4" stroke-linecap="round"/><circle cx="84" cy="99" r="5" fill="#f08a3c"/>' +
+      '<rect x="52" y="103" width="16" height="8" fill="#9fb3d9"/>' +
+      '<rect x="30" y="110" width="60" height="36" rx="13" fill="#e8effc" stroke="#9fb3d9" stroke-width="3"/>' +
+      '<circle cx="60" cy="126" r="7" fill="' + chest + '"/><circle cx="43" cy="126" r="3" fill="#7ae7ff"/><circle cx="77" cy="126" r="3" fill="#ff8fa3"/>';
+  }
+  function LEO_SVG(mood) { return '<svg viewBox="0 0 120 150" focusable="false">' + leoInner(mood) + '</svg>'; }
+
+  /* Neue Figuren im Zeichenstil von LEO */
+  var FIG = {
+    selin: { skin: '#c68642', hair: '#2b1a10', body: '#3e7bff' },
+    kim: { skin: '#f1c9a5', hair: '#7a4a1a', body: '#ff8a3c' },
+    rana: { skin: '#8d5524', hair: '#1a1210', body: '#e9e4dc' },
+    sato: { skin: '#e8b98f', hair: '#1a1a2e', body: '#e9e4dc' }
+  };
+  function figurInner(id) {
+    if (id === 'pling') return plingMarkup(60, 95, 32);
+    var f = FIG[id];
+    var s = '<rect x="20" y="96" width="80" height="54" rx="26" fill="' + f.body + '"/>';
+    if (id === 'selin') {
+      s += '<circle cx="60" cy="60" r="34" fill="' + f.hair + '"/><path d="M88 52 Q108 70 96 96 Q92 74 84 64z" fill="' + f.hair + '"/>' +
+        '<circle cx="60" cy="64" r="28" fill="' + f.skin + '"/><path d="M33 58 Q36 34 60 32 Q84 34 87 58 Q72 42 60 44 Q46 42 33 58z" fill="' + f.hair + '"/>' +
+        '<path d="M30 62 Q30 26 60 26 Q90 26 90 62" fill="none" stroke="#1d2c5e" stroke-width="5"/><rect x="24" y="56" width="10" height="18" rx="5" fill="#1d2c5e"/><rect x="86" y="56" width="10" height="18" rx="5" fill="#1d2c5e"/>' +
+        '<path d="M28 72 Q30 90 46 88" fill="none" stroke="#1d2c5e" stroke-width="3.5"/><circle cx="47" cy="88" r="4" fill="#f08a3c"/>' +
+        '<circle cx="72" cy="118" r="7" fill="#ffd166"/>';
+    } else if (id === 'kim') {
+      s += '<circle cx="60" cy="64" r="28" fill="' + f.skin + '"/><path d="M34 66 Q34 44 60 44 Q86 44 86 66 Q80 54 60 54 Q40 54 34 66z" fill="' + f.hair + '"/>' +
+        '<path d="M28 50 Q30 22 60 22 Q90 22 92 50z" fill="#ffd166" stroke="#b78a00" stroke-width="3"/><rect x="22" y="47" width="76" height="8" rx="4" fill="#ffd166" stroke="#b78a00" stroke-width="3"/>' +
+        '<rect x="34" y="104" width="10" height="46" fill="#c9661f"/><rect x="76" y="104" width="10" height="46" fill="#c9661f"/><rect x="20" y="128" width="80" height="8" fill="#5b4a3a"/>';
+    } else {
+      s += '<circle cx="60" cy="62" r="40" fill="#cfe8ff" opacity=".35" stroke="#e8f4ff" stroke-width="4"/>' +
+        '<circle cx="60" cy="60" r="27" fill="' + f.hair + '"/><circle cx="60" cy="66" r="25" fill="' + f.skin + '"/><path d="M36 60 Q38 36 60 36 Q82 36 84 60 Q74 46 60 48 Q46 46 36 60z" fill="' + f.hair + '"/>' +
+        '<rect x="44" y="112" width="32" height="18" rx="4" fill="#3d6fd6"/><path d="M50 121h20" stroke="#fff" stroke-width="3"/>';
+    }
+    s += '<circle cx="50" cy="66" r="3.4" fill="#1b2236"/><circle cx="70" cy="66" r="3.4" fill="#1b2236"/>' +
+      '<path d="M51 77 Q60 84 69 77" stroke="#1b2236" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    return s;
+  }
+  function FIGUR_SVG(id, mood) {
+    if (id === 'leo') return LEO_SVG(mood);
+    return '<svg viewBox="0 0 120 150" focusable="false">' + figurInner(id) + '</svg>';
+  }
+
+  (function drawStars() {
+    var svg = document.getElementById('stars');
+    var seed = 20261202;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    var pat = '';
+    for (var i = 0; i < 70; i++) pat += '<circle cx="' + (rnd() * 420).toFixed(1) + '" cy="' + (rnd() * 420).toFixed(1) + '" r="' + (0.5 + rnd() * 1.1).toFixed(2) + '" fill="#fff" opacity="' + (0.35 + rnd() * 0.6).toFixed(2) + '"/>';
+    var tw = '';
+    for (var j = 0; j < 20; j++) tw += '<circle class="tw" style="animation-delay:' + (rnd() * 4).toFixed(2) + 's" cx="' + (rnd() * 100).toFixed(2) + '%" cy="' + (rnd() * 100).toFixed(2) + '%" r="' + (1 + rnd() * 1.1).toFixed(2) + '" fill="#ffe7c6"/>';
+    svg.innerHTML = '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16245a"/><stop offset=".6" stop-color="#0a1230"/><stop offset="1" stop-color="#141a30"/></linearGradient>' +
+      '<pattern id="starpat" width="420" height="420" patternUnits="userSpaceOnUse">' + pat + '</pattern></defs>' +
+      '<rect width="100%" height="100%" fill="url(#sky)"/><rect width="100%" height="100%" fill="url(#starpat)"/>' + tw;
+  })();
+
+  /* ================================================================
+     Speichern (localStorage nur in try/catch)
+     ================================================================ */
+  var STORE_KEY = 'leseRaumschiff3.v1';
+  var storage = (function () {
+    var ok = false, ls = null;
+    try {
+      ls = window.localStorage;
+      var t = '__leseRaumschiff3_test__';
+      ls.setItem(t, '1');
+      ls.removeItem(t);
+      ok = true;
+    } catch (e) { ok = false; ls = null; }
+    return {
+      available: function () { return ok; },
+      read: function () { if (!ok) return null; try { return ls.getItem(STORE_KEY); } catch (e) { ok = false; return null; } },
+      write: function (s) { if (!ok) return false; try { ls.setItem(STORE_KEY, s); return true; } catch (e) { ok = false; return false; } }
+    };
+  })();
+
+  var ALL_WORDS = [];
+  ET.forEach(function (et) { (et.woerter || []).forEach(function (w) { ALL_WORDS.push(w.w); }); });
+
+  var db = { v: 1, settings: { vorlesen: true }, profiles: [] };
+  function cleanProfile(p) {
+    var passed = Math.max(0, Math.min(ET.length, parseInt(p.passed, 10) || 0));
+    var prof = {
+      id: String(p.id || newId()),
+      name: String(p.name || '').slice(0, 20),
+      passed: passed,
+      lastCode: null,
+      unlockedAll: !!p.unlockedAll,
+      introSeen: !!p.introSeen,
+      title: typeof p.title === 'string' ? p.title.slice(0, 30) : null,
+      finishedAt: typeof p.finishedAt === 'string' ? p.finishedAt : null,
+      woerter: Array.isArray(p.woerter) ? unique(p.woerter.filter(function (w) { return ALL_WORDS.indexOf(w) >= 0; })) : []
+    };
+    var c = parseCode(p.lastCode);
+    if (c.ok && c.level === passed) prof.lastCode = c.code;
+    else if (passed > 0) prof.lastCode = makeCode(passed);
+    return prof;
+  }
+  function loadDb() {
+    var raw = storage.read();
+    if (!raw) return;
+    try {
+      var d = JSON.parse(raw);
+      if (d && Array.isArray(d.profiles)) {
+        db.profiles = d.profiles.filter(function (p) { return p && typeof p.name === 'string' && p.name.trim(); }).map(cleanProfile);
+      }
+      if (d && d.settings && d.settings.vorlesen === false) db.settings.vorlesen = false;
+    } catch (e) { /* kaputte Daten ignorieren */ }
+  }
+  function saveDb() { return storage.write(JSON.stringify(db)); }
+  function newId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function findByName(name) {
+    var n = lower(name.trim());
+    for (var i = 0; i < db.profiles.length; i++) if (lower(db.profiles[i].name) === n) return db.profiles[i];
+    return null;
+  }
+  function createProfile(name, passed, code, introSeen) {
+    var p = cleanProfile({ id: newId(), name: name, passed: passed || 0, lastCode: code || null, introSeen: !!introSeen });
+    if (p.passed === ET.length && !p.finishedAt) p.finishedAt = todayISO();
+    db.profiles.push(p);
+    saveDb();
+    return p;
+  }
+  function deleteProfile(id) {
+    db.profiles = db.profiles.filter(function (p) { return p.id !== id; });
+    saveDb();
+  }
+
+  /* ================================================================
+     Speichercode: ETAPPE-XYZ
+     X = Zufallszeichen n, YZ = Prüfzahl (97*n + 211*Etappe + 53) mod 576
+     ================================================================ */
+  var CODE_ALPHA = '23456789ACDEFHJKMNPRTWXY';
+  var CODE_PREFIX = ET.map(function (et) { return et.code; });
+  var OLD_PREFIX = ['MERKUR', 'VENUS', 'URANUS', 'NEPTUN', 'PLUTO', 'START', 'SONNE', 'FUNK', 'MARS'];
+  function codeCheck(level, n) { return (97 * n + 211 * level + 53) % 576; }
+  function makeCode(level, n) {
+    if (typeof n !== 'number') n = Math.floor(Math.random() * 24);
+    var v = codeCheck(level, n);
+    return CODE_PREFIX[level - 1] + '-' + CODE_ALPHA.charAt(n) + CODE_ALPHA.charAt(Math.floor(v / 24)) + CODE_ALPHA.charAt(v % 24);
+  }
+  function parseCode(input) {
+    var s = String(input || '').toUpperCase().replace(/[\s\-_.,:;\/‐-―−]/g, '');
+    if (!s) return { ok: false, reason: 'empty' };
+    for (var o = 0; o < OLD_PREFIX.length; o++) { if (s.indexOf(OLD_PREFIX[o]) === 0) return { ok: false, reason: 'teil1' }; }
+    var level = 0;
+    for (var i = 0; i < CODE_PREFIX.length; i++) { if (s.indexOf(CODE_PREFIX[i]) === 0) { level = i + 1; break; } }
+    if (!level) return { ok: false, reason: 'prefix' };
+    var rest = s.slice(CODE_PREFIX[level - 1].length).replace(/S/g, '5').replace(/Z/g, '2').replace(/B/g, '8').replace(/G/g, '6');
+    if (rest.length < 3) return { ok: false, reason: 'short', level: level };
+    if (rest.length > 3) return { ok: false, reason: 'long', level: level };
+    var bad = '';
+    for (var k = 0; k < rest.length; k++) { if (CODE_ALPHA.indexOf(rest.charAt(k)) < 0 && bad.indexOf(rest.charAt(k)) < 0) bad += rest.charAt(k); }
+    if (bad) return { ok: false, reason: 'chars', chars: bad, level: level };
+    var n = CODE_ALPHA.indexOf(rest.charAt(0));
+    var v = codeCheck(level, n);
+    if (rest.charAt(1) !== CODE_ALPHA.charAt(Math.floor(v / 24)) || rest.charAt(2) !== CODE_ALPHA.charAt(v % 24)) return { ok: false, reason: 'check', level: level };
+    return { ok: true, level: level, code: CODE_PREFIX[level - 1] + '-' + rest };
+  }
+  function codeMessage(r) {
+    switch (r.reason) {
+      case 'empty': return 'Bitte gib deinen Speichercode ein.';
+      case 'teil1': return 'Das ist ein Speichercode aus einem früheren Teil des Lese-Raumschiffs. Hier brauchst du einen Code aus Teil 3. Er fängt mit ' + joinAnd(CODE_PREFIX).replace(' und ', ' oder ') + ' an.';
+      case 'prefix': return 'Der Code muss mit dem Namen einer Etappe anfangen: ' + joinAnd(CODE_PREFIX).replace(' und ', ' oder ') + '. Schau noch einmal in dein Heft.';
+      case 'short': return 'Da fehlt noch etwas. Nach dem Namen der Etappe kommen genau drei Zeichen.';
+      case 'long': return 'Das sind zu viele Zeichen. Nach dem Namen der Etappe kommen genau drei Zeichen.';
+      case 'chars': return 'Diese Zeichen gibt es im Speichercode nicht: ' + r.chars.split('').join(', ') + '. Im Code kommen nie 0, O, 1, I oder L vor. Schau noch einmal genau in dein Heft.';
+      default: return 'Dieser Code stimmt leider nicht. Vielleicht hat sich ein Tippfehler eingeschlichen. Vergleiche jedes Zeichen mit deinem Heft.';
+    }
+  }
+  function levelText(level) {
+    if (level >= ET.length) return 'alle vier Etappen';
+    if (level === 1) return 'Etappe 1';
+    return 'die Etappen 1 bis ' + level;
+  }
+
+  /* ================================================================
+     Bausteine der Oberfläche
+     ================================================================ */
+  function btn(label, onClick, o) {
+    o = o || {};
+    var b = h('button', { type: 'button', class: 'btn' + (o.kind ? ' btn-' + o.kind : ''), 'data-testid': o.testid, 'aria-label': o.aria },
+      o.icon ? svgEl(ICON[o.icon]) : null, h('span', { class: o.lbl ? 'lbl' : null }, label));
+    if (onClick) b.addEventListener('click', onClick);
+    return b;
+  }
+  function actions() {
+    var row = h('div', { class: 'actions' });
+    for (var i = 0; i < arguments.length; i++) add(row, arguments[i]);
+    return row;
+  }
+  function figName(fig) { return (D.figuren[fig] && D.figuren[fig].name) || fig; }
+  function say(fig, content, o) {
+    o = o || {};
+    var bubble = h('div', { class: 'bubble' }, h('span', { class: 'sr-only' }, figName(fig) + ' sagt: '));
+    if (fig !== 'leo' || o.showName) bubble.appendChild(h('span', { class: 'who', 'aria-hidden': 'true' }, figName(fig)));
+    (Array.isArray(content) ? content : [content]).forEach(function (c) { bubble.appendChild(typeof c === 'string' ? h('p', null, c) : c); });
+    return h('div', { class: 'leo' + (o.small ? ' leo-small' : ''), 'data-testid': 'say-' + fig, 'data-mood': o.mood || 'normal' }, svgEl(FIGUR_SVG(fig, o.mood), 'leo-figure'), bubble);
+  }
+  function leo(content, o) { return say('leo', content, o); }
+  function feedback(kind, text) {
+    var label = kind === 'ok' ? 'Richtig: ' : kind === 'no' ? 'Noch nicht richtig: ' : 'Hinweis: ';
+    return h('div', { class: 'feedback ' + kind, 'data-testid': 'feedback-' + kind },
+      svgEl(kind === 'ok' ? ICON.check : kind === 'no' ? ICON.cross : ICON.info),
+      h('p', null, h('span', { class: 'sr-only' }, label), text));
+  }
+  function optionButton(text, i, testid) {
+    return h('button', { type: 'button', class: 'opt', 'data-testid': testid || 'option' },
+      h('span', { class: 'opt-key', 'aria-hidden': 'true' }, 'ABCDEF'.charAt(i)),
+      h('span', { class: 'opt-text' }, text),
+      h('span', { class: 'opt-state' }));
+  }
+  function markOpt(b, ok) {
+    b.classList.add(ok ? 'is-correct' : 'is-wrong');
+    b.setAttribute('aria-disabled', 'true');
+    b.querySelector('.opt-key').innerHTML = ok ? ICON.check : ICON.cross;
+    b.querySelector('.opt-state').textContent = ok ? 'Richtig' : 'Leider falsch';
+  }
+  function storageNotice() {
+    return h('div', { class: 'notice', role: 'status', 'data-testid': 'storage-notice' }, svgEl(ICON.info),
+      h('p', null, 'Dieses Gerät kann gerade nichts speichern, zum Beispiel im privaten Modus. Kein Problem: Schreib dir nach jeder Etappe deinen Speichercode auf. Damit kannst du jederzeit weiterspielen.'));
+  }
+  function codeBox(code) { return h('p', { class: 'code-box', 'data-testid': 'save-code' }, code); }
+  function echtBox(text) {
+    return h('div', { class: 'echt', 'data-testid': 'echt' }, svgEl(ICON.info), h('p', null, h('strong', null, 'Echt oder Spiel? '), text));
+  }
+
+  /* ================================================================
+     Fenster (statt alert, confirm, prompt)
+     ================================================================ */
+  var modalRoot = document.getElementById('modal-root');
+  var appEl = document.getElementById('app');
+  var modal = null;
+  function openModal(o) {
+    closeModal(true);
+    var titleId = 'mt' + (++uid);
+    var panel = h('div', { class: 'modal-panel' + (o.wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId, 'data-testid': 'modal' });
+    panel.appendChild(h('h2', { class: 'modal-title', id: titleId, tabindex: '-1' }, o.title));
+    add(panel, o.body);
+    var acts = h('div', { class: 'modal-actions' });
+    (o.actions || [{ label: 'Schließen', primary: true }]).forEach(function (a) {
+      var b = h('button', { type: 'button', class: 'btn' + (a.primary ? '' : a.danger ? ' btn-danger' : ' btn-secondary'), 'data-testid': a.testid }, a.label);
+      b.addEventListener('click', function () {
+        if (a.onClick && a.onClick() === false) return;
+        closeModal();
+      });
+      acts.appendChild(b);
+    });
+    panel.appendChild(acts);
+    var overlay = h('div', { class: 'modal-overlay' }, panel);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+    modal = { overlay: overlay, panel: panel, prev: document.activeElement, onClose: o.onClose };
+    modalRoot.appendChild(overlay);
+    document.body.classList.add('modal-open');
+    appEl.setAttribute('aria-hidden', 'true');
+    try { appEl.inert = true; } catch (e) {}
+    focusEl(o.initialFocus || panel.querySelector('.modal-title'));
+  }
+  function closeModal(silent) {
+    if (!modal) return;
+    var m = modal;
+    modal = null;
+    Speech.stop();
+    if (m.overlay.parentNode) m.overlay.parentNode.removeChild(m.overlay);
+    document.body.classList.remove('modal-open');
+    appEl.removeAttribute('aria-hidden');
+    try { appEl.inert = false; } catch (e) {}
+    if (!silent && m.prev && document.body.contains(m.prev)) focusEl(m.prev);
+    if (m.onClose) m.onClose();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!modal) return;
+    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); closeModal(); return; }
+    if (e.key === 'Tab') {
+      var f = modal.panel.querySelectorAll('button:not([disabled]):not([hidden]), input, [tabindex="0"]');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !modal.panel.contains(document.activeElement))) { e.preventDefault(); focusEl(last); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); focusEl(first); }
+    }
+  });
+
+  /* ================================================================
+     Vorlesen: nur deutsche Stimmen, die auf dem Gerät selbst laufen
+     (localService = true). Online-Stimmen werden nie benutzt.
+     ================================================================ */
+  var Speech = (function () {
+    var syn = null, voice = null, curBtn = null;
+    try { syn = window.speechSynthesis || null; } catch (e) { syn = null; }
+    function pick() {
+      voice = null;
+      var vs = [];
+      try { vs = (syn && syn.getVoices) ? (syn.getVoices() || []) : []; } catch (e) { vs = []; }
+      for (var i = 0; i < vs.length; i++) {
+        var v = vs[i];
+        if (!v || v.localService !== true || !/^de([-_]|$)/i.test(String(v.lang || ''))) continue;
+        if (!voice || (/^de[-_]DE/i.test(v.lang) && !/^de[-_]DE/i.test(voice.lang))) voice = v;
+      }
+      refresh();
+    }
+    function ok() { return !!(voice && db.settings.vorlesen !== false && typeof window.SpeechSynthesisUtterance === 'function'); }
+    function setBtn(b, on) { if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    function stop() {
+      var had = curBtn;
+      if (curBtn) setBtn(curBtn, false);
+      curBtn = null;
+      if (had) { try { syn.cancel(); } catch (e) {} }
+    }
+    function toggle(text, b) {
+      if (!ok()) return;
+      if (curBtn === b) { stop(); return; }
+      stop();
+      var u;
+      try { u = new window.SpeechSynthesisUtterance(text); } catch (e) { return; }
+      try { u.voice = voice; } catch (e) {}
+      try { u.lang = voice.lang; u.rate = 0.9; } catch (e) {}
+      u.onend = u.onerror = function () { if (curBtn === b) { setBtn(b, false); curBtn = null; } };
+      curBtn = b;
+      setBtn(b, true);
+      try { syn.speak(u); } catch (e) { setBtn(b, false); curBtn = null; }
+    }
+    function refresh() { var on = ok(); each(document.querySelectorAll('[data-speak]'), function (b) { b.hidden = !on; }); }
+    if (syn) {
+      pick();
+      try { if (syn.addEventListener) syn.addEventListener('voiceschanged', pick); else syn.onvoiceschanged = pick; } catch (e) {}
+    }
+    return { ok: ok, toggle: toggle, stop: stop, refresh: refresh, available: function () { return !!voice; } };
+  })();
+  function speakBtn(label, text, wideLabel) {
+    var b = h('button', { type: 'button', class: 'speak' + (wideLabel ? ' speak-wide' : ''), 'aria-label': label, 'aria-pressed': 'false', 'data-speak': '1', 'data-testid': 'speak' },
+      svgEl(ICON.speaker), wideLabel ? h('span', { 'aria-hidden': 'true' }, wideLabel) : null);
+    b.hidden = !Speech.ok();
+    b.addEventListener('click', function () { Speech.toggle(text, b); });
+    return b;
+  }
+
+  /* ================================================================
+     Logbuch: Sachtext, Wortspeicher-Wörter, Grafiken
+     ================================================================ */
+  function grafikOf(et, letter) { var g = null; et.text.grafiken.forEach(function (x) { if (x.kurz === letter) g = x; }); return g; }
+  var GELAENDE_TEXT = { flach: 'flach', steil: 'steil', steine: 'viele Steine', krater: 'Krater mit Eis' };
+  function feldText(f) {
+    return GELAENDE_TEXT[f.gelaende] + (f.gelaende === 'krater' ? ', immer dunkel' : f.licht === 'sonne' ? ', oft in der Sonne' : ', meist im Schatten');
+  }
+  function woText(et, code) {
+    var m = /^([A-Z])([A-E][1-5]|\d*)$/.exec(code || '');
+    if (!m) return String(code);
+    if (m[1] === 'A' && m[2]) return 'Absatz ' + m[2];
+    var g = grafikOf(et, m[1]);
+    if (!g) return String(code);
+    if (!m[2]) return g.name;
+    if (g.art === 'raster') return g.name + ', Planquadrat ' + m[2];
+    return g.name + ', ' + g.zeileWort + ' ' + parseInt(m[2], 10);
+  }
+  function woList(et, codes) { return joinAnd(unique((codes || []).map(function (c) { return woText(et, c); }))); }
+  function grafikRows(g) {
+    if (g.art === 'zeitplan') return g.zeilen.map(function (z) { return z.zeit + ': ' + z.text; });
+    if (g.art === 'chat') return g.zeilen.map(function (z, i) { return 'Nachricht ' + (i + 1) + ': ' + z.text; });
+    if (g.art === 'bahn') return g.punkte.map(function (p) { return 'Punkt ' + p.nr + ': ' + p.lage + '. Funk: ' + p.funk + '. Abstand zum Mond: ' + p.abstand + '.'; });
+    if (g.art === 'raster') {
+      var out = [];
+      g.reihen.forEach(function (r) { g.spalten.forEach(function (s) { var id = s + r; out.push(id + ': ' + feldText(g.felder[id]) + '.'); }); });
+      return out;
+    }
+    return (g.zeilen || []).slice();
+  }
+
+  var WCH = 'A-Za-zÄÖÜäöüß';
+  function marked(text, ctx) {
+    var frag = document.createDocumentFragment();
+    if (!ctx || !ctx.on) { frag.appendChild(document.createTextNode(text)); return frag; }
+    var rest = text;
+    while (rest) {
+      var best = null;
+      ctx.et.woerter.forEach(function (wo) {
+        if (ctx.done[wo.w]) return;
+        var m = new RegExp('(^|[^' + WCH + '])(' + escRe(wo.w) + ')(?![' + WCH + '])').exec(rest);
+        if (m) { var idx = m.index + m[1].length; if (!best || idx < best.idx) best = { idx: idx, wo: wo }; }
+      });
+      if (!best) { frag.appendChild(document.createTextNode(rest)); break; }
+      if (best.idx > 0) frag.appendChild(document.createTextNode(rest.slice(0, best.idx)));
+      frag.appendChild(wordBtn(ctx.et, best.wo));
+      ctx.done[best.wo.w] = true;
+      rest = rest.slice(best.idx + best.wo.w.length);
+    }
+    return frag;
+  }
+  function wordBtn(et, wo) {
+    var seen = !!(App.profile && App.profile.woerter.indexOf(wo.w) >= 0);
+    var b = h('button', { type: 'button', class: 'wort' + (seen ? ' seen' : ''), 'data-testid': 'wort', 'data-word': wo.w, 'aria-label': wo.w + ': Wort erklären' }, wo.w);
+    b.addEventListener('click', function () { openWord(et, wo, b); });
+    return b;
+  }
+  function openWord(et, wo, b) {
+    var p = App.profile, isNew = false;
+    if (p && p.woerter.indexOf(wo.w) < 0) { p.woerter.push(wo.w); saveDb(); isNew = true; }
+    if (b) b.classList.add('seen');
+    openModal({
+      title: wo.w,
+      body: [h('div', { class: 'word-card', 'data-testid': 'word-explain' }, h('p', null, wo.erklaerung)),
+        h('p', { class: 'status', 'data-testid': 'word-status' }, isNew ? 'Neu in deinem Wortspeicher!' : 'Dieses Wort ist schon in deinem Wortspeicher.')],
+      actions: [{ label: 'Zurück zum Text', primary: true, testid: 'word-close' }]
+    });
+  }
+  function openWortspeicher() {
+    var p = App.profile, n = 0;
+    var list = h('ul', { class: 'wlist', 'data-testid': 'word-list' });
+    ET.forEach(function (et) {
+      et.woerter.forEach(function (wo) {
+        if (!p || p.woerter.indexOf(wo.w) < 0) return;
+        n++;
+        list.appendChild(h('li', { 'data-word': wo.w }, h('strong', null, wo.w), h('span', { class: 'w-et' }, 'Etappe ' + et.nr + ': ' + et.name), wo.erklaerung));
+      });
+    });
+    var count = h('p', { 'data-testid': 'word-count' }, n + ' von ' + ALL_WORDS.length + ' Wörtern entdeckt.');
+    openModal({
+      title: 'Mein Wortspeicher', wide: true,
+      body: n ? [count, list] : [count, leo('Dein Wortspeicher ist noch leer. Tippe im Logbuch auf unterstrichene Wörter. Dann landen sie hier.', { small: true })],
+      actions: [{ label: 'Schließen', primary: true, testid: 'words-close' }]
+    });
+  }
+
+  function paper(et, o) {
+    o = o || {};
+    var hl = o.highlight || [];
+    var ctx = { et: et, done: {}, on: !!o.words };
+    var art = h('article', { class: 'paper', 'data-testid': 'reading-text' });
+    art.appendChild(h('h2', { class: 'paper-title' }, et.text.titel));
+    et.text.absaetze.forEach(function (sents, pi) {
+      var pt = h('p', { class: 'para-text' });
+      sents.forEach(function (s, si) { if (si > 0) pt.appendChild(document.createTextNode(' ')); pt.appendChild(marked(s, ctx)); });
+      var isHl = hl.indexOf('A' + (pi + 1)) >= 0;
+      var side = h('div', { class: 'para-side' }, h('span', { class: 'para-nr' }, h('span', { class: 'sr-only' }, 'Absatz '), String(pi + 1)));
+      if (o.speak) side.appendChild(speakBtn('Absatz ' + (pi + 1) + ' vorlesen', sents.join(' ')));
+      art.appendChild(h('div', { class: 'para' + (isHl ? ' hl' : ''), 'data-para': pi + 1 }, side,
+        h('div', { class: 'para-body' }, isHl ? h('span', { class: 'hl-tag' }, 'Hier nachlesen') : null, pt)));
+    });
+    et.text.grafiken.forEach(function (g) { art.appendChild(renderGrafik(g, { hl: hl, ctx: ctx, speak: o.speak })); });
+    return art;
+  }
+
+  /* Bahnskizze: Mond in der Mitte, Erde links, Funkschatten rechts hinter dem Mond */
+  function bahnSVG(g, markers) {
+    var hid = 'hatch' + (++uid);
+    var s = '<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" focusable="false">' +
+      '<rect width="1000" height="600" fill="#0b1433"/>' + starDots(41, 30, 1000, 600) +
+      '<defs><pattern id="' + hid + '" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#262d4c"/><path d="M0 0V16" stroke="#4d5782" stroke-width="6"/></pattern></defs>' +
+      '<rect x="500" y="180" width="500" height="240" fill="url(#' + hid + ')"/>' +
+      '<text x="875" y="295" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#eef2ff">Funkschatten</text>' +
+      '<text x="875" y="333" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" fill="#eef2ff">kein Funk</text>' +
+      earthMarkup(55, 300, 30) +
+      '<text x="55" y="368" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#eef2ff">Erde</text>' +
+      '<path d="M150 95 Q330 60 470 80" fill="none" stroke="#9fd0ff" stroke-width="5" stroke-dasharray="14 10"/>' +
+      '<ellipse cx="470" cy="300" rx="170" ry="220" fill="none" stroke="#9fd0ff" stroke-width="5" stroke-dasharray="14 10"/>' +
+      moonMarkup(500, 300, 120) +
+      '<text x="500" y="312" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#1b2236">Mond</text>';
+    if (markers) {
+      g.punkte.forEach(function (p) {
+        var cx = p.x * 10, cy = p.y * 6;
+        s += '<g class="bp" data-nr="' + p.nr + '">' +
+          circ(cx, cy, 48, 'none', ' class="bp-ring" stroke="#9fd0ff" stroke-width="10"') +
+          circ(cx, cy, 34, '#ffd166', ' class="bp-c" stroke="#1b2236" stroke-width="5"') +
+          '<text x="' + cx + '" y="' + (cy + 14) + '" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="40" fill="#1b2236">' + p.nr + '</text></g>';
+      });
+    }
+    return s + '</svg>';
+  }
+
+  /* Landekarte mit Planquadraten */
+  var FELD_ICON = {
+    sonne: '<svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="5" fill="#d99a00"/><g stroke="#d99a00" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></g></svg>',
+    steil: '<svg viewBox="0 0 24 24" class="ico"><path d="M2 20L8 5l5 9 3-5 6 11z" fill="#4a5268"/></svg>',
+    steine: '<svg viewBox="0 0 24 24" class="ico"><g fill="#4a5268"><circle cx="7" cy="14" r="4"/><circle cx="16" cy="9" r="3"/><circle cx="17" cy="17" r="3.5"/></g></svg>',
+    krater: '<svg viewBox="0 0 24 24" class="ico"><ellipse cx="12" cy="13" rx="10" ry="7" fill="#0b1020" stroke="#9aa2b2" stroke-width="2"/><path d="M12 8v10M7.7 10.5l8.6 5M16.3 10.5l-8.6 5" stroke="#9fd0ff" stroke-width="1.8" stroke-linecap="round"/></svg>'
+  };
+  var FELD_KURZ = { flach: 'flach', steil: 'steil', steine: 'Steine', krater: 'Eis' };
+  function rasterGrid(g, o) {
+    o = o || {};
+    var hl = o.hl || [];
+    var grid = h('div', { class: 'raster', 'data-testid': o.pick ? 'raster-pick' : 'raster', role: o.pick ? 'group' : null, 'aria-label': g.titel });
+    grid.appendChild(h('span', { class: 'r-head', 'aria-hidden': 'true' }));
+    g.spalten.forEach(function (s) { grid.appendChild(h('span', { class: 'r-head', 'aria-hidden': 'true' }, s)); });
+    g.reihen.forEach(function (r) {
+      grid.appendChild(h('span', { class: 'r-head', 'aria-hidden': 'true' }, String(r)));
+      g.spalten.forEach(function (s) {
+        var id = s + r, f = g.felder[id];
+        var cls = 'r-cell g-' + f.gelaende + ' l-' + f.licht;
+        var parts = [h('span', { class: 'r-id', 'aria-hidden': 'true' }, id),
+          f.gelaende !== 'flach' ? svgEl(FELD_ICON[f.gelaende]) : null,
+          f.licht === 'sonne' && f.gelaende !== 'krater' ? svgEl(FELD_ICON.sonne) : null,
+          h('span', { class: 'r-txt', 'aria-hidden': 'true' }, FELD_KURZ[f.gelaende])];
+        var el;
+        if (o.pick) {
+          el = h('button', { type: 'button', class: cls, 'aria-pressed': 'false', 'data-testid': 'feld-' + id, 'aria-label': 'Planquadrat ' + id + ': ' + feldText(f) }, parts);
+          el.addEventListener('click', function () { o.pick(id, el); });
+        } else {
+          el = h('span', { class: cls + (hl.indexOf(g.kurz + id) >= 0 ? ' hl-cell' : ''), 'data-ref': g.kurz + id }, parts, h('span', { class: 'sr-only' }, 'Planquadrat ' + id + ': ' + feldText(f) + '.'));
+        }
+        grid.appendChild(el);
+      });
+    });
+    return grid;
+  }
+  function rasterLegend() {
+    return h('ul', { class: 'r-legend', 'aria-label': 'Legende der Landekarte' },
+      h('li', null, h('span', { class: 'r-swatch sonne', 'aria-hidden': 'true' }, svgEl(FELD_ICON.sonne)), 'Helles Feld mit Sonne: liegt oft in der Sonne'),
+      h('li', null, h('span', { class: 'r-swatch schatten', 'aria-hidden': 'true' }), 'Graues Feld: liegt meist im Schatten'),
+      h('li', null, h('span', { class: 'r-swatch krater', 'aria-hidden': 'true' }, svgEl(FELD_ICON.krater)), 'Dunkles Feld „Eis“: Krater mit Eis, immer dunkel'),
+      h('li', null, h('span', { class: 'r-swatch', 'aria-hidden': 'true' }, svgEl(FELD_ICON.steil)), 'Zacken „steil“: Hang oder Kraterrand'),
+      h('li', null, h('span', { class: 'r-swatch', 'aria-hidden': 'true' }, svgEl(FELD_ICON.steine)), 'Punkte „Steine“: viele große Steine'),
+      h('li', null, h('span', { class: 'r-swatch', 'aria-hidden': 'true' }), '„flach“: ebener Boden'));
+  }
+
+  function renderGrafik(g, o) {
+    var hl = o.hl || [], ctx = o.ctx;
+    function isHl(n) { return hl.indexOf(g.kurz + n) >= 0; }
+    var box = h('section', { class: 'grafik g-' + g.art + (hl.indexOf(g.kurz) >= 0 ? ' hl-row' : ''), 'data-testid': 'grafik-' + g.kurz, 'aria-label': g.titel });
+    var head = h('div', { class: 'g-head' }, h('h3', null, g.titel));
+    if (o.speak) head.appendChild(speakBtn(g.name + ' vorlesen', g.titel + '. ' + grafikRows(g).join(' '), 'Vorlesen'));
+    box.appendChild(head);
+    if (g.art === 'zeitplan') {
+      var tb = h('tbody');
+      g.zeilen.forEach(function (z, i) {
+        var n = i + 1;
+        tb.appendChild(h('tr', { class: isHl(n) ? 'hl-row' : null, 'data-ref': g.kurz + n },
+          h('td', { class: 'zeit' }, h('span', { class: 'sr-only' }, g.zeileWort + ' ' + n + ': '), z.zeit), h('td', null, marked(z.text, ctx))));
+      });
+      box.appendChild(h('div', { class: 'g-scroll' }, h('table', { class: 'g-table' },
+        h('thead', null, h('tr', null, g.spalten.map(function (s) { return h('th', { scope: 'col' }, s); }))), tb)));
+      if (g.fussnote) box.appendChild(h('p', { class: 'g-note' }, marked(g.fussnote, ctx)));
+    } else if (g.art === 'chat') {
+      box.appendChild(h('div', { class: 'chat-head' }, svgEl(ICON.chat), h('span', null, g.kopf)));
+      var ol = h('ol', { class: 'chat' });
+      g.zeilen.forEach(function (z, i) {
+        var n = i + 1;
+        ol.appendChild(h('li', { class: isHl(n) ? 'hl-row' : null, 'data-ref': g.kurz + n },
+          svgEl(FIGUR_SVG('pling'), 'chat-av'),
+          h('div', { class: 'chat-bub' }, h('span', { class: 'chat-meta' }, 'Nachricht ' + n + ', ' + z.von + ', ' + z.zeit + ' Uhr'), h('span', null, marked(z.text, ctx)))));
+      });
+      box.appendChild(ol);
+    } else if (g.art === 'bahn') {
+      box.appendChild(h('div', { class: 'mapbox' }, svgEl(bahnSVG(g, true))));
+      var lg = h('ul', { class: 'legend-list' });
+      g.punkte.forEach(function (p) {
+        lg.appendChild(h('li', { class: isHl(p.nr) ? 'hl-row' : null, 'data-ref': g.kurz + p.nr },
+          h('strong', null, 'Punkt ' + p.nr), h('span', null, p.lage), h('br'),
+          h('span', null, 'Funk: ' + p.funk), h('br'), h('span', null, 'Abstand zum Mond: ' + p.abstand)));
+      });
+      box.appendChild(lg);
+    } else if (g.art === 'raster') {
+      box.appendChild(rasterGrid(g, { hl: hl }));
+      box.appendChild(rasterLegend());
+    }
+    return box;
+  }
+
+  function openLogbook(et, highlight) {
+    openModal({
+      title: 'Logbuch: Etappe ' + et.nr,
+      wide: true,
+      body: paper(et, { highlight: highlight, speak: true }),
+      actions: [{ label: 'Logbuch schließen', primary: true, testid: 'logbook-close' }]
+    });
+  }
+  function logbookBtn(et, getHl) {
+    return btn('Logbuch', function () { openLogbook(et, typeof getHl === 'function' ? getHl() : getHl); }, { kind: 'secondary', icon: 'book', testid: 'logbook-open', aria: 'Logbuch öffnen' });
+  }
+  function openTools(et) {
+    var out = h('div', { 'aria-live': 'polite', 'data-testid': 'tool-tip' });
+    var list = h('div', { class: 'opts tools', role: 'group', 'aria-label': 'Lese-Werkzeuge' });
+    Object.keys(D.werkzeugNamen).forEach(function (k) {
+      var b = h('button', { type: 'button', class: 'opt', 'data-testid': 'tool-' + k },
+        h('span', { class: 'opt-key', 'aria-hidden': 'true' }, svgEl(TOOL_ICON[k])), h('span', { class: 'opt-text' }, D.werkzeugNamen[k]));
+      b.addEventListener('click', function () {
+        out.innerHTML = '';
+        out.appendChild(feedback('info', D.werkzeugNamen[k] + ': ' + et.werkzeuge[k]));
+        reveal(out);
+      });
+      list.appendChild(b);
+    });
+    openModal({
+      title: 'Lese-Werkzeugkasten', wide: true,
+      body: [leo('Diese Werkzeuge kennst du aus dem ersten Teil. Tippe auf ein Werkzeug. Dann bekommst du einen Tipp zum Text dieser Etappe.', { small: true }), list, out],
+      actions: [{ label: 'Schließen', primary: true, testid: 'tools-close' }]
+    });
+  }
+  function toolsBtn(et) { return btn('Lese-Werkzeuge', function () { openTools(et); }, { kind: 'secondary', icon: 'tools', testid: 'tools-open' }); }
+
+  /* ================================================================
+     Bildschirm-Steuerung
+     ================================================================ */
+  var App = { profile: null, ei: null, si: 0, check: null, lastIds: {}, timers: [], screen: null, g: { schild: 5, treibstoff: 5 } };
+  function later(ms, fn) { var id = setTimeout(fn, ms); App.timers.push(function () { clearTimeout(id); }); }
+  function clearTimers() { App.timers.forEach(function (f) { f(); }); App.timers = []; }
+
+  function show(name, build) {
+    clearTimers();
+    closeModal(true);
+    Speech.stop();
+    App.screen = name;
+    main.innerHTML = '';
+    main.setAttribute('data-screen', name);
+    var root = h('div', { class: 'screen screen-' + name, 'data-screen': name });
+    build(root);
+    main.appendChild(root);
+    updateTopbar(name);
+    try { window.scrollTo(0, 0); } catch (e) {}
+    var hd = root.querySelector('h1');
+    if (hd) { hd.setAttribute('tabindex', '-1'); focusEl(hd); }
+  }
+
+  var topbar = document.getElementById('topbar');
+  function etState(i) {
+    var p = App.profile;
+    if (p.passed > i) return 'done';
+    if (i === p.passed || p.unlockedAll) return 'open';
+    return 'locked';
+  }
+  function stateText(st) { return st === 'done' ? 'geschafft' : st === 'open' ? 'freigeschaltet' : 'gesperrt'; }
+  function routeNav() {
+    var p = App.profile;
+    var cur = App.ei !== null ? App.ei + 1 : Math.min(p.passed, ET.length);
+    var stations = [{ name: 'Erde', color: '#7ec8ff' }].concat(ET.map(function (et) { return { name: et.name, color: et.color }; }));
+    var ol = h('ol');
+    stations.forEach(function (s, i) {
+      var st = i === 0 ? 'done' : etState(i - 1);
+      var icon = st === 'done' ? ICON.check : st === 'locked' ? ICON.lock : ICON.ring;
+      var isCur = i === cur;
+      ol.appendChild(h('li', { class: 'st-' + st + (isCur ? ' current' : ''), style: '--c:' + s.color, 'data-testid': 'route-' + i, 'data-state': st, 'data-current': isCur ? 'true' : null },
+        isCur ? h('span', { class: 'ship', 'data-testid': 'route-ship' }, svgEl(ICON.ship)) : null,
+        h('span', { class: 'dot' }, svgEl(icon)),
+        h('span', { class: 'lbl' }, s.name),
+        h('span', { class: 'sr-only' }, ': ' + (i === 0 ? 'Startpunkt' : stateText(st)) + (isCur ? ', hier ist das Raumschiff' : ''))));
+    });
+    return h('nav', { class: 'route', 'aria-label': 'Flugroute von der Erde zum Mond' }, ol);
+  }
+  var IN_GAME = ['intro', 'route', 'step', 'check-question', 'check-result', 'save-code', 'finale', 'title-choice', 'certificate'];
+  function updateTopbar(name) {
+    var showBar = !!App.profile && IN_GAME.indexOf(name) >= 0;
+    topbar.hidden = !showBar;
+    topbar.innerHTML = '';
+    if (!showBar) return;
+    var btns = h('div', { class: 'top-btns' }, btn('Wortspeicher', openWortspeicher, { kind: 'secondary btn-small', icon: 'words', testid: 'open-words', lbl: true }));
+    if (name !== 'route' && name !== 'intro') btns.appendChild(btn('Flugroute', leaveToRoute, { kind: 'secondary btn-small', icon: 'route', testid: 'to-route', lbl: true }));
+    topbar.appendChild(h('div', { class: 'topbar-inner' },
+      h('div', { class: 'brand' }, svgEl(ICON.rocket), h('span', { class: 'brand-text' }, 'Lese-Raumschiff 3'), h('span', { class: 'brand-name' }, App.profile.name)),
+      btns, routeNav()));
+  }
+  function leaveToRoute() {
+    if (['step', 'check-question'].indexOf(App.screen) >= 0 || (App.screen === 'check-result' && App.check && App.check.correct < 2)) {
+      openModal({
+        title: 'Zurück zur Flugroute?',
+        body: h('p', null, 'Wenn du jetzt gehst, fängst du diese Etappe später noch einmal von vorn an.'),
+        actions: [{ label: 'Hierbleiben', testid: 'stay' }, { label: 'Ja, zur Flugroute', primary: true, testid: 'confirm-route', onClick: function () { later(0, screenRoute); } }]
+      });
+    } else screenRoute();
+  }
+
+  /* ================================================================
+     Startseite und Profile
+     ================================================================ */
+  function screenStart() {
+    App.profile = null; App.ei = null;
+    show('start', function (root) {
+      var art = h('div', { class: 'hero-art' });
+      art.appendChild(svgEl(LEO_SVG('jubeln')));
+      root.appendChild(h('div', { class: 'hero' }, art, h('div', { class: 'hero-text' },
+        h('h1', null, 'Das Lese-Raumschiff 3', h('span', { class: 'sub' }, 'Kurs auf den Mond')),
+        h('p', { class: 'lead' }, 'Setz dich ans Steuer, prüfe genau und flieg sicher zum Mond!'))));
+      if (!storage.available()) root.appendChild(storageNotice());
+      root.appendChild(h('h2', null, 'Wer spielt?'));
+      if (!db.profiles.length) root.appendChild(h('p', { class: 'muted', 'data-testid': 'no-profiles' }, 'Auf diesem Gerät gibt es noch kein Profil. Lege ein neues Profil an oder gib deinen Speichercode ein.'));
+      else {
+        var ul = h('ul', { class: 'profiles' });
+        db.profiles.forEach(function (p) { ul.appendChild(profileItem(p)); });
+        root.appendChild(ul);
+      }
+      root.appendChild(actions(
+        btn('Neues Profil anlegen', screenNewProfile, { icon: 'plus', testid: 'new-profile' }),
+        btn('Ich habe einen Speichercode', function () { screenCodeEntry(); }, { kind: 'secondary', icon: 'key', testid: 'have-code' })));
+      root.appendChild(h('footer', { class: 'start-footer' },
+        h('button', { type: 'button', class: 'linklike', 'data-testid': 'teacher-link', on: { click: openTeacherGate } }, 'Für Lehrkräfte')));
+    });
+  }
+  function profileStatus(p) {
+    if (p.passed >= ET.length) return 'Alle 4 Etappen geschafft. Gelandet auf dem Mond!';
+    return p.passed + ' von 4 Etappen geschafft. Nächstes Ziel: ' + ET[p.passed].name + '.';
+  }
+  function profileItem(p) {
+    return h('li', { class: 'profile', 'data-testid': 'profile-item', 'data-name': p.name },
+      h('button', { type: 'button', class: 'profile-main', 'data-testid': 'profile-open', on: { click: function () { openProfile(p.id); } } },
+        h('span', { class: 'avatar', 'aria-hidden': 'true' }, p.name.charAt(0).toUpperCase()),
+        h('span', { class: 'profile-text' }, h('span', { class: 'profile-name' }, p.name), h('span', { class: 'profile-status', 'data-testid': 'profile-status' }, profileStatus(p)))),
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Profil ' + p.name + ' löschen', 'data-testid': 'profile-delete', on: { click: function () { confirmDelete(p); } } },
+        svgEl(ICON.trash), h('span', { 'aria-hidden': 'true' }, 'Löschen')));
+  }
+  function openProfile(id) {
+    var p = null;
+    db.profiles.forEach(function (x) { if (x.id === id) p = x; });
+    if (!p) { screenStart(); return; }
+    App.profile = p;
+    App.lastIds = {};
+    if (!p.introSeen) screenIntro(0); else screenRoute();
+  }
+  function confirmDelete(p) {
+    openModal({
+      title: 'Profil löschen?',
+      body: [h('p', null, 'Soll das Profil „' + p.name + '“ wirklich gelöscht werden?'),
+        h('p', null, 'Der Fortschritt auf diesem Gerät ist dann weg. Mit dem Speichercode aus dem Heft kann man trotzdem weiterspielen.')],
+      actions: [{ label: 'Nein, behalten', testid: 'delete-cancel' },
+        { label: 'Ja, löschen', danger: true, testid: 'delete-confirm', onClick: function () { deleteProfile(p.id); later(0, function () { screenStart(); announce('Das Profil wurde gelöscht.'); }); } }]
+    });
+  }
+  function nameForm(o) {
+    var input = h('input', { type: 'text', id: 'name-input', class: 'input', maxlength: '20', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'done', 'aria-describedby': 'name-err', 'data-testid': 'name-input' });
+    var err = h('p', { class: 'form-error', id: 'name-err', role: 'alert', 'data-testid': 'name-error' });
+    var form = h('form', { class: 'form', novalidate: true },
+      h('label', { for: 'name-input', class: 'label' }, 'Dein Vorname'), input, err,
+      actions(h('button', { type: 'submit', class: 'btn', 'data-testid': 'name-submit' }, svgEl(ICON.arrow), h('span', null, o.submitLabel)),
+        btn('Zurück', screenStart, { kind: 'secondary', testid: 'back' })));
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = input.value.replace(/\s+/g, ' ').trim();
+      if (!name) { err.textContent = 'Bitte gib deinen Namen ein.'; input.setAttribute('aria-invalid', 'true'); focusEl(input); return; }
+      input.removeAttribute('aria-invalid');
+      err.textContent = '';
+      o.onName(name, err, input);
+    });
+    return form;
+  }
+  function screenNewProfile() {
+    show('new-profile', function (root) {
+      root.appendChild(h('h1', null, 'Neues Profil'));
+      root.appendChild(leo('Wie heißt du? Dein Name kommt später auf deine Urkunde.', { small: true }));
+      root.appendChild(nameForm({
+        submitLabel: 'Los geht’s!',
+        onName: function (name, err, input) {
+          if (findByName(name)) {
+            err.textContent = 'Den Namen „' + name + '“ gibt es auf diesem Gerät schon. Hänge zum Beispiel den ersten Buchstaben deines Nachnamens an, etwa „' + name + ' K.“.';
+            input.setAttribute('aria-invalid', 'true');
+            focusEl(input);
+            return;
+          }
+          App.profile = createProfile(name, 0, null, false);
+          App.lastIds = {};
+          screenIntro(0);
+        }
+      }));
+    });
+  }
+  function screenCodeEntry() {
+    show('code-entry', function (root) {
+      root.appendChild(h('h1', null, 'Weiterspielen mit Speichercode'));
+      root.appendChild(leo(['Gib den Speichercode aus deinem Heft ein.', 'Groß- oder Kleinbuchstaben sind egal. Den Bindestrich kannst du auch weglassen.'], { small: true }));
+      var input = h('input', { type: 'text', id: 'code-input', class: 'input input-code', maxlength: '20', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'aria-describedby': 'code-err', placeholder: 'z. B. FAKT-4K7', 'data-testid': 'code-input' });
+      var err = h('p', { class: 'form-error', id: 'code-err', role: 'alert', 'data-testid': 'code-error' });
+      var form = h('form', { class: 'form', novalidate: true },
+        h('label', { for: 'code-input', class: 'label' }, 'Dein Speichercode'), input, err,
+        actions(h('button', { type: 'submit', class: 'btn', 'data-testid': 'code-submit' }, svgEl(ICON.check), h('span', null, 'Code prüfen')),
+          btn('Zurück', screenStart, { kind: 'secondary', testid: 'back' })));
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var r = parseCode(input.value);
+        if (!r.ok) { err.textContent = codeMessage(r); input.setAttribute('aria-invalid', 'true'); focusEl(input); return; }
+        screenCodeName(r);
+      });
+      root.appendChild(form);
+    });
+  }
+  function screenCodeName(r) {
+    show('code-name', function (root) {
+      root.appendChild(h('h1', null, 'Der Code stimmt!'));
+      root.appendChild(leo(['Super! Mit diesem Code hast du schon ' + levelText(r.level) + ' geschafft.',
+        'Wie heißt du? Dein Name steckt nicht im Code. Deshalb gibst du ihn hier noch einmal ein.'], { small: true }));
+      root.appendChild(nameForm({
+        submitLabel: 'Weiterspielen',
+        onName: function (name) {
+          var ex = findByName(name);
+          if (ex) {
+            openModal({
+              title: 'Dieses Profil gibt es schon',
+              body: h('p', null, 'Auf diesem Gerät gibt es schon ein Profil mit dem Namen „' + ex.name + '“. Ist das dein Profil?'),
+              actions: [{ label: 'Nein, anderer Name', testid: 'merge-no' },
+                { label: 'Ja, das bin ich', primary: true, testid: 'merge-yes', onClick: function () {
+                  if (r.level > ex.passed) { ex.passed = r.level; ex.lastCode = r.code; if (r.level === ET.length && !ex.finishedAt) ex.finishedAt = todayISO(); }
+                  ex.introSeen = true;
+                  saveDb();
+                  App.profile = ex; App.lastIds = {};
+                  later(0, screenRoute);
+                } }]
+            });
+            return;
+          }
+          App.profile = createProfile(name, r.level, r.code, true);
+          App.lastIds = {};
+          screenRoute();
+        }
+      }));
+    });
+  }
+  function screenIntro(i) {
+    var p = App.profile;
+    show('intro', function (root) {
+      root.appendChild(h('h1', null, i === 0 ? 'Willkommen an Bord!' : 'Deine Mission'));
+      root.appendChild(leo(D.intro[i].replace('{name}', p.name), { mood: i === 0 ? 'jubeln' : 'normal' }));
+      root.appendChild(h('p', { class: 'muted' }, 'Teil ' + (i + 1) + ' von ' + D.intro.length));
+      var last = i + 1 >= D.intro.length;
+      root.appendChild(actions(btn(last ? 'Zur Flugroute' : 'Weiter', function () {
+        if (last) { p.introSeen = true; saveDb(); screenRoute(); } else screenIntro(i + 1);
+      }, { icon: 'arrow', testid: 'next' })));
+    });
+  }
+
+  /* ================================================================
+     Flugroute
+     ================================================================ */
+  function etappeIcon(id) {
+    var c = '<svg viewBox="0 0 100 100" focusable="false"><defs><clipPath id="ec' + (++uid) + '"><circle cx="50" cy="50" r="46"/></clipPath></defs><g clip-path="url(#ec' + uid + ')"><rect width="100" height="100" fill="#0b1030"/>';
+    if (id === 'kurs') {
+      c += earthMarkup(30, 66, 20) + moonMarkup(76, 28, 10) + '<path d="M44 52 Q60 34 66 32" stroke="#9fd0ff" stroke-width="4" fill="none" stroke-dasharray="5 4"/>';
+    } else if (id === 'fakt') {
+      c += '<path d="M18 24h64a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H44L30 78V66H18a6 6 0 0 1-6-6V30a6 6 0 0 1 6-6z" fill="#e8f1ff"/>' +
+        '<path d="M32 45l10 10 22-22" stroke="#1f9a55" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    } else if (id === 'orbit') {
+      c += moonMarkup(52, 50, 24) + '<ellipse cx="47" cy="50" rx="34" ry="40" fill="none" stroke="#9fd0ff" stroke-width="3" stroke-dasharray="6 5"/>' +
+        '<rect x="56" y="14" width="44" height="72" fill="#262d4c" opacity=".55"/>' + circ(81, 50, 6, '#ffd166');
+    } else if (id === 'mond') {
+      c += earthMarkup(78, 32, 10) + '<rect y="66" width="100" height="34" fill="#9aa1b1"/>' + legsMarkup(46, 62, 0.42) + rocketMarkup(46, 62, 0.42);
+    } else {
+      c += earthMarkup(80, 30, 9) + '<rect y="64" width="100" height="36" fill="#9aa1b1"/>' + stationMarkup(58, 66, 0.28);
+    }
+    return c + '</g><circle cx="50" cy="50" r="46" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="3"/></svg>';
+  }
+  function screenRoute() {
+    var p = App.profile;
+    if (!p) { screenStart(); return; }
+    App.ei = null;
+    show('route', function (root) {
+      root.appendChild(h('h1', null, 'Flugroute'));
+      var lines;
+      if (p.passed >= ET.length) lines = ['Hallo, ' + p.name + '! Wir sind auf dem Mond gelandet.', 'Hol dir jetzt deine Urkunde ab!'];
+      else if (p.passed === 0) lines = ['Hallo, ' + p.name + '! Das Raumschiff kreist schon um die Erde.', 'Tippe auf Etappe 1, um zu starten.'];
+      else lines = ['Hallo, ' + p.name + '! Nächste Etappe: ' + ET[p.passed].name + '.', 'Tippe auf die Etappe, um weiterzufliegen.'];
+      if (p.unlockedAll) lines.push('Die Lehrkraft hat alle Etappen freigeschaltet.');
+      root.appendChild(leo(lines, { small: true }));
+      if (!storage.available()) root.appendChild(storageNotice());
+      var grid = h('ol', { class: 'map-grid' });
+      ET.forEach(function (et, i) {
+        var st = etState(i);
+        var chip = st === 'done' ? h('span', { class: 'chip chip-done' }, svgEl(ICON.check), 'Geschafft')
+          : st === 'open' ? h('span', { class: 'chip chip-open' }, svgEl(ICON.ring), 'Bereit')
+          : h('span', { class: 'chip chip-locked' }, svgEl(ICON.lock), 'Gesperrt');
+        var b = h('button', { type: 'button', class: 'ecard', 'data-state': st, 'data-testid': 'etappe-card-' + et.nr },
+          svgEl(etappeIcon(et.id), 'eicon'),
+          h('span', { class: 'ec-text' }, h('span', { class: 'ec-kap' }, 'Etappe ' + et.nr), h('span', { class: 'ec-name' }, et.name), h('span', { class: 'ec-sorte' }, et.textsorte), chip));
+        b.addEventListener('click', function () {
+          if (etState(i) === 'locked') {
+            openModal({ title: et.name + ' ist noch gesperrt', body: leo('Schaffe zuerst die Etappe ' + ET[p.passed].name + '. Dann fliegen wir weiter.', { small: true }), actions: [{ label: 'Alles klar', primary: true, testid: 'locked-ok' }] });
+            return;
+          }
+          startEtappe(i);
+        });
+        grid.appendChild(h('li', null, b));
+      });
+      var fin = p.passed >= ET.length ? 'open' : 'locked';
+      var fb = h('button', { type: 'button', class: 'ecard', 'data-state': fin, 'data-testid': 'etappe-card-finale' },
+        svgEl(etappeIcon('ziel'), 'eicon'),
+        h('span', { class: 'ec-text' }, h('span', { class: 'ec-kap' }, 'Ziel'), h('span', { class: 'ec-name' }, 'Mondstation Lichtrand'), h('span', { class: 'ec-sorte' }, 'Urkunde für Mond-Pilotinnen und Mond-Piloten'),
+          fin === 'open' ? h('span', { class: 'chip chip-open' }, svgEl(ICON.star), 'Urkunde abholen') : h('span', { class: 'chip chip-locked' }, svgEl(ICON.lock), 'Gesperrt')));
+      fb.addEventListener('click', function () {
+        if (p.passed < ET.length) { openModal({ title: 'Die Mondstation ist das Ziel', body: leo('Die Urkunde bekommst du, wenn du alle vier Etappen geschafft hast.', { small: true }), actions: [{ label: 'Alles klar', primary: true, testid: 'locked-ok' }] }); return; }
+        screenFinale();
+      });
+      grid.appendChild(h('li', null, fb));
+      root.appendChild(grid);
+      root.appendChild(actions(btn('Mein Speichercode', openCodeModal, { kind: 'secondary', icon: 'key', testid: 'my-code' }),
+        btn('Wortspeicher', openWortspeicher, { kind: 'secondary', icon: 'words', testid: 'route-words' }),
+        btn('Profil wechseln', screenStart, { kind: 'secondary', icon: 'user', testid: 'switch-profile' })));
+    });
+  }
+  function openCodeModal() {
+    var p = App.profile;
+    var body = p.lastCode
+      ? [h('p', null, 'Dein aktueller Speichercode:'), codeBox(p.lastCode), h('p', { class: 'center' }, 'Stand: ' + p.passed + ' von 4 Etappen geschafft.'), h('p', { class: 'small muted' }, 'Hast du ihn schon in deinem Heft? Mit dem Code kannst du auf jedem Gerät weiterspielen.')]
+      : [h('p', null, 'Du hast noch keinen Speichercode.'), h('p', null, 'Den ersten Code bekommst du, wenn du die Etappe Mondkurs geschafft hast.')];
+    openModal({ title: 'Mein Speichercode', body: body, actions: [{ label: 'Schließen', primary: true, testid: 'code-modal-close' }] });
+  }
+
+  /* ================================================================
+     Cockpit: Aussicht im Frontfenster, Steuerpult, antippbare Dinge
+     ================================================================ */
+  function r0(v) { return Math.round(v * 10) / 10; }
+  function starDots(seed, n, W, H) {
+    var s = seed, out = '';
+    function rnd() { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }
+    for (var i = 0; i < n; i++) out += '<circle cx="' + r0(rnd() * W) + '" cy="' + r0(rnd() * H) + '" r="' + r0(0.8 + rnd() * 1.6) + '" fill="#fff" opacity="' + r0(0.35 + rnd() * 0.6) + '"/>';
+    return out;
+  }
+  function rect(x, y, w, h2, rx, fill, extra) { return '<rect x="' + r0(x) + '" y="' + r0(y) + '" width="' + r0(w) + '" height="' + r0(h2) + '" rx="' + r0(rx) + '" fill="' + fill + '"' + (extra || '') + '/>'; }
+  function circ(x, y, r, fill, extra) { return '<circle cx="' + r0(x) + '" cy="' + r0(y) + '" r="' + r0(r) + '" fill="' + fill + '"' + (extra || '') + '/>'; }
+  function ell(x, y, rx, ry, fill, extra) { return '<ellipse cx="' + r0(x) + '" cy="' + r0(y) + '" rx="' + r0(rx) + '" ry="' + r0(ry) + '" fill="' + fill + '"' + (extra || '') + '/>'; }
+
+  function rocketMarkup(x, y, s) {
+    /* Raumschiff, Spitze oben, x/y = Mitte unten, s = Maßstab */
+    function P(px, py) { return r0(x + px * s) + ' ' + r0(y + py * s); }
+    return '<g>' +
+      '<path d="M' + P(-12, -18) + ' L' + P(-30, 0) + ' L' + P(-12, -4) + 'Z M' + P(12, -18) + ' L' + P(30, 0) + ' L' + P(12, -4) + 'Z" fill="#6f8fc9"/>' +
+      '<path d="M' + P(0, -120) + ' C' + P(18, -100) + ' ' + P(20, -60) + ' ' + P(18, 0) + ' L' + P(-18, 0) + ' C' + P(-20, -60) + ' ' + P(-18, -100) + ' ' + P(0, -120) + 'Z" fill="#f3f6ff" stroke="#9fb3d9" stroke-width="' + r0(2 * s) + '"/>' +
+      '<path d="M' + P(0, -120) + ' C' + P(9, -110) + ' ' + P(14, -100) + ' ' + P(16, -90) + ' L' + P(-16, -90) + ' C' + P(-14, -100) + ' ' + P(-9, -110) + ' ' + P(0, -120) + 'Z" fill="#3d6fd6"/>' +
+      circ(x, y - 66 * s, 8 * s, '#7ae7ff', ' stroke="#3a5aa8" stroke-width="' + r0(3 * s) + '"') + '</g>';
+  }
+  function legsMarkup(x, y, s) {
+    return '<path d="M' + r0(x - 14 * s) + ' ' + r0(y - 14 * s) + ' L' + r0(x - 34 * s) + ' ' + r0(y + 14 * s) + 'M' + r0(x + 14 * s) + ' ' + r0(y - 14 * s) + ' L' + r0(x + 34 * s) + ' ' + r0(y + 14 * s) + '" stroke="#9fb3d9" stroke-width="' + r0(4 * s) + '" stroke-linecap="round"/>' +
+      rect(x - 42 * s, y + 12 * s, 16 * s, 4 * s, 2, '#9fb3d9') + rect(x + 26 * s, y + 12 * s, 16 * s, 4 * s, 2, '#9fb3d9');
+  }
+  function earthMarkup(cx, cy, r) {
+    var id = 'ea' + (++uid);
+    return '<defs><radialGradient id="' + id + 'g" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#8cc4ff"/><stop offset=".6" stop-color="#2f6fd0"/><stop offset="1" stop-color="#173f8f"/></radialGradient>' +
+      '<clipPath id="' + id + 'c"><circle cx="' + r0(cx) + '" cy="' + r0(cy) + '" r="' + r0(r) + '"/></clipPath></defs>' +
+      circ(cx, cy, r * 1.08, '#8cc4ff', ' opacity=".25"') + circ(cx, cy, r, 'url(#' + id + 'g)') +
+      '<g clip-path="url(#' + id + 'c)">' +
+      ell(cx - r * 0.35, cy - r * 0.2, r * 0.32, r * 0.22, '#4fae6a') + ell(cx + r * 0.3, cy + r * 0.25, r * 0.38, r * 0.2, '#4fae6a') + ell(cx + r * 0.1, cy - r * 0.6, r * 0.2, r * 0.1, '#4fae6a') +
+      '<g opacity=".8">' + ell(cx - r * 0.1, cy + r * 0.05, r * 0.4, r * 0.06, '#ffffff') + ell(cx + r * 0.35, cy - r * 0.3, r * 0.25, r * 0.05, '#ffffff') + ell(cx - r * 0.45, cy + r * 0.45, r * 0.3, r * 0.05, '#ffffff') + '</g></g>';
+  }
+  function moonMarkup(cx, cy, r) {
+    var id = 'mo' + (++uid);
+    return '<defs><radialGradient id="' + id + '" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#eef1f6"/><stop offset=".65" stop-color="#b8bfcc"/><stop offset="1" stop-color="#7d8596"/></radialGradient></defs>' +
+      circ(cx, cy, r, 'url(#' + id + ')') +
+      '<g opacity=".85">' + ell(cx - r * 0.35, cy - r * 0.25, r * 0.2, r * 0.15, '#959dad') + ell(cx + r * 0.25, cy + r * 0.2, r * 0.28, r * 0.18, '#959dad') +
+      ell(cx + r * 0.3, cy - r * 0.4, r * 0.12, r * 0.09, '#959dad') + ell(cx - r * 0.2, cy + r * 0.5, r * 0.14, r * 0.08, '#959dad') + '</g>' +
+      '<g fill="none" stroke="#e4e8ef" stroke-width="' + r0(Math.max(1.5, r * 0.02)) + '" opacity=".7"><circle cx="' + r0(cx + r * 0.05) + '" cy="' + r0(cy - r * 0.05) + '" r="' + r0(r * 0.08) + '"/><circle cx="' + r0(cx - r * 0.5) + '" cy="' + r0(cy + r * 0.15) + '" r="' + r0(r * 0.06) + '"/></g>';
+  }
+  function plingMarkup(cx, cy, r) {
+    return '<path d="M' + r0(cx - r * 0.6) + ' ' + r0(cy - r * 0.6) + 'L' + r0(cx - r * 1.05) + ' ' + r0(cy - r * 1.15) + 'M' + r0(cx + r * 0.6) + ' ' + r0(cy - r * 0.6) + 'L' + r0(cx + r * 1.05) + ' ' + r0(cy - r * 1.15) + '" stroke="#9fb3d9" stroke-width="' + r0(r * 0.12) + '" stroke-linecap="round"/>' +
+      ell(cx - r * 1.05, cy - r * 1.2, r * 0.55, r * 0.12, '#c9d4ee') + ell(cx + r * 1.05, cy - r * 1.2, r * 0.55, r * 0.12, '#c9d4ee') +
+      circ(cx, cy, r, '#e8f1ff', ' stroke="#9fb3d9" stroke-width="' + r0(r * 0.08) + '"') +
+      ell(cx, cy - r * 0.05, r * 0.68, r * 0.5, '#0e2550') +
+      circ(cx - r * 0.25, cy - r * 0.1, r * 0.13, '#7ae7ff') + circ(cx + r * 0.25, cy - r * 0.1, r * 0.13, '#7ae7ff') +
+      '<path d="M' + r0(cx - r * 0.22) + ' ' + r0(cy + r * 0.18) + ' Q' + r0(cx) + ' ' + r0(cy + r * 0.32) + ' ' + r0(cx + r * 0.22) + ' ' + r0(cy + r * 0.18) + '" stroke="#7ae7ff" stroke-width="' + r0(r * 0.08) + '" fill="none" stroke-linecap="round"/>' +
+      '<path d="M' + r0(cx + r * 0.85) + ' ' + r0(cy + r * 0.35) + ' L' + r0(cx + r * 1.2) + ' ' + r0(cy + r * 0.62) + '" stroke="#9fb3d9" stroke-width="' + r0(r * 0.08) + '"/>' + circ(cx + r * 1.25, cy + r * 0.66, r * 0.14, '#9fd0ff');
+  }
+  function groundMarkup(W, H, hz) {
+    return '<path d="M0 ' + r0(H * hz) + ' Q' + r0(W * 0.25) + ' ' + r0(H * (hz - 0.05)) + ' ' + r0(W * 0.5) + ' ' + r0(H * hz) + ' T' + r0(W) + ' ' + r0(H * (hz + 0.01)) + ' V' + r0(H) + ' H0Z" fill="#9aa1b1"/>' +
+      '<path d="M' + r0(W * 0.1) + ' ' + r0(H * (hz + 0.02)) + ' l' + r0(W * 0.06) + ' ' + r0(-H * 0.09) + ' l' + r0(W * 0.07) + ' ' + r0(H * 0.09) + 'Z" fill="#c3c8d3"/>' +
+      '<path d="M' + r0(W * 0.23) + ' ' + r0(H * (hz + 0.02)) + ' L' + r0(W * 0.62) + ' ' + r0(H * (hz + 0.06)) + ' L' + r0(W * 0.62) + ' ' + r0(H * (hz + 0.1)) + ' L' + r0(W * 0.2) + ' ' + r0(H * (hz + 0.05)) + 'Z" fill="#3a4152" opacity=".85"/>' +
+      '<path d="M' + r0(W * 0.4) + ' ' + r0(H * (hz + 0.16)) + ' l' + r0(W * 0.04) + ' ' + r0(-H * 0.06) + ' l' + r0(W * 0.05) + ' ' + r0(H * 0.06) + 'Z" fill="#c3c8d3"/>' +
+      '<path d="M' + r0(W * 0.49) + ' ' + r0(H * (hz + 0.16)) + ' L' + r0(W * 0.95) + ' ' + r0(H * (hz + 0.2)) + ' L' + r0(W * 0.95) + ' ' + r0(H * (hz + 0.23)) + ' L' + r0(W * 0.47) + ' ' + r0(H * (hz + 0.19)) + 'Z" fill="#3a4152" opacity=".85"/>' +
+      ell(W * 0.7, H * (hz + 0.3), W * 0.12, H * 0.05, '#2a3040') + ell(W * 0.2, H * (hz + 0.3), W * 0.06, H * 0.025, '#80889a');
+  }
+  function aussicht(kind, W, H) {
+    var s = rect(0, 0, W, H, 0, '#03050f') + starDots(kind.length * 7 + 3, 50, W, H * 0.7);
+    if (kind === 'erdorbit') {
+      s += circ(W * 0.88, H * 0.18, H * 0.12, '#fff6d6', ' opacity=".15"') + circ(W * 0.88, H * 0.18, H * 0.05, '#fff6d6') +
+        earthMarkup(W * 0.45, H * 2.25, H * 1.75);
+    } else if (kind === 'erdemond') {
+      s += earthMarkup(W * 0.2, H * 0.55, H * 0.17) + moonMarkup(W * 0.78, H * 0.4, H * 0.08);
+    } else if (kind === 'mondnah') {
+      s += earthMarkup(W * 0.12, H * 0.25, H * 0.05) + moonMarkup(W * 0.62, H * 1.05, H * 0.9);
+    } else if (kind === 'suedpol' || kind === 'mondboden') {
+      s += circ(W * 0.04, H * 0.58, H * 0.14, '#fff6d6', ' opacity=".18"') + circ(W * 0.04, H * 0.58, H * 0.05, '#fff6d6') +
+        earthMarkup(W * 0.82, H * 0.6, H * 0.09) + groundMarkup(W, H, 0.62);
+    }
+    return s;
+  }
+  function windowSVG(kind) {
+    var id = 'wv' + (++uid);
+    return '<svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" focusable="false">' +
+      '<rect width="1000" height="400" fill="#0b1433"/>' +
+      '<defs><clipPath id="' + id + '"><rect x="18" y="18" width="964" height="364" rx="48"/></clipPath></defs>' +
+      '<g clip-path="url(#' + id + ')"><g transform="translate(18 18)">' + aussicht(kind, 964, 364) + '</g></g>' +
+      '<rect x="18" y="18" width="964" height="364" rx="48" fill="none" stroke="#8ea4c8" stroke-width="16"/>' +
+      '<path d="M500 18V382" stroke="#8ea4c8" stroke-width="10" opacity=".85"/></svg>';
+  }
+
+  var ITEM_ICON = {
+    flugplan: '<svg viewBox="0 0 48 48"><rect x="9" y="7" width="30" height="36" rx="3" fill="#c9a46a" stroke="#7a5a2a" stroke-width="2"/><rect x="13" y="12" width="22" height="27" rx="1" fill="#ffffff"/><rect x="18" y="4" width="12" height="7" rx="2" fill="#5b6478"/><path d="M16 18h16M16 24h12M16 30h14" stroke="#22306a" stroke-width="2.5"/></svg>',
+    stick: '<svg viewBox="0 0 48 48"><rect x="8" y="18" width="26" height="14" rx="4" fill="#3d6fd6" stroke="#22306a" stroke-width="2"/><rect x="34" y="20" width="9" height="10" rx="1" fill="#c9d4ee" stroke="#5b6478" stroke-width="2"/><path d="M38 23v4" stroke="#5b6478" stroke-width="2"/><circle cx="15" cy="25" r="2.5" fill="#9fd0ff"/></svg>',
+    skizze: '<svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="30" rx="3" fill="#0b1433" stroke="#9fb3d9" stroke-width="2"/><circle cx="25" cy="24" r="7" fill="#b8bfcc"/><ellipse cx="24" cy="24" rx="12" ry="11" fill="none" stroke="#9fd0ff" stroke-width="2" stroke-dasharray="3 2"/><circle cx="36" cy="24" r="2.6" fill="#ffd166"/></svg>',
+    karte: '<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" rx="3" fill="#dfe3ea" stroke="#5b6478" stroke-width="2"/><path d="M18 8v32M30 8v32M6 19h36M6 30h36" stroke="#8a93ad" stroke-width="1.6"/><rect x="18" y="19" width="12" height="11" fill="#fff4c2"/><rect x="30" y="19" width="12" height="11" fill="#1d2340"/></svg>'
+  };
+
+  function sceneArt(hs) {
+    var X = hs.x * 10, Y = hs.y * 6, W = hs.w * 10, H = hs.h * 6, cx = X + W / 2;
+    var a = hs.art, g = '';
+    if (a === 'none') {
+      g = '';
+    } else if (a === 'radio') {
+      g = '<path d="M' + r0(X + W * 0.75) + ' ' + r0(Y + H * 0.3) + ' L' + r0(X + W * 0.88) + ' ' + r0(Y + 8) + '" stroke="#c9d4ee" stroke-width="5" stroke-linecap="round"/>' + circ(X + W * 0.88, Y + 8, 7, '#ff6b6b') +
+        rect(X + W * 0.04, Y + H * 0.3, W * 0.92, H * 0.6, 12, '#5b6a99', ' stroke="#2d3a66" stroke-width="4"') +
+        rect(X + W * 0.12, Y + H * 0.38, W * 0.48, H * 0.22, 6, '#14204a') + circ(X + W * 0.76, Y + H * 0.6, W * 0.1, '#c9d4ee') +
+        '<g fill="#2d3a66"><circle cx="' + r0(X + W * 0.2) + '" cy="' + r0(Y + H * 0.78) + '" r="6"/><circle cx="' + r0(X + W * 0.34) + '" cy="' + r0(Y + H * 0.78) + '" r="6"/><circle cx="' + r0(X + W * 0.48) + '" cy="' + r0(Y + H * 0.78) + '" r="6"/></g>' +
+        '<path d="M' + r0(X + W * 0.18) + ' ' + r0(Y + H * 0.49) + ' h' + r0(W * 0.36) + '" stroke="#8ff0b0" stroke-width="3"/>';
+    } else if (a === 'plant') {
+      g = '<path d="M' + r0(X + W * 0.25) + ' ' + r0(Y + H * 0.62) + ' H' + r0(X + W * 0.75) + ' L' + r0(X + W * 0.66) + ' ' + r0(Y + H * 0.92) + ' H' + r0(X + W * 0.34) + ' Z" fill="#c0633a"/>' +
+        '<g fill="#3fae6a"><ellipse cx="' + r0(cx - W * 0.16) + '" cy="' + r0(Y + H * 0.42) + '" rx="' + r0(W * 0.13) + '" ry="' + r0(H * 0.2) + '" transform="rotate(-25 ' + r0(cx - W * 0.16) + ' ' + r0(Y + H * 0.42) + ')"/>' +
+        '<ellipse cx="' + r0(cx + W * 0.16) + '" cy="' + r0(Y + H * 0.4) + '" rx="' + r0(W * 0.13) + '" ry="' + r0(H * 0.2) + '" transform="rotate(25 ' + r0(cx + W * 0.16) + ' ' + r0(Y + H * 0.4) + ')"/>' +
+        '<ellipse cx="' + r0(cx) + '" cy="' + r0(Y + H * 0.28) + '" rx="' + r0(W * 0.12) + '" ry="' + r0(H * 0.24) + '"/></g>' +
+        circ(cx - 8, Y + H * 0.76, 3, '#1b2236') + circ(cx + 8, Y + H * 0.76, 3, '#1b2236');
+    } else if (a === 'pult') {
+      g = rect(cx - W * 0.05, Y + H * 0.5, W * 0.1, H * 0.38, 3, '#3b4f93') + rect(X + W * 0.2, Y + H * 0.86, W * 0.6, H * 0.06, 4, '#3b4f93') +
+        '<path d="M' + r0(X + W * 0.06) + ' ' + r0(Y + H * 0.56) + ' L' + r0(X + W * 0.16) + ' ' + r0(Y + H * 0.2) + ' L' + r0(X + W * 0.94) + ' ' + r0(Y + H * 0.2) + ' L' + r0(X + W * 0.94) + ' ' + r0(Y + H * 0.56) + 'Z" fill="#5a6a9a" stroke="#c9d4ee" stroke-width="4"/>' +
+        '<path d="M' + r0(X + W * 0.2) + ' ' + r0(Y + H * 0.46) + ' h' + r0(W * 0.68) + '" stroke="#2d3a66" stroke-width="4"/>';
+    } else if (a === 'fach') {
+      g = '<g class="takeable">' + rect(X + W * 0.26, Y + H * 0.1, W * 0.48, H * 0.36, 4, '#c9a46a', ' stroke="#7a5a2a" stroke-width="3" transform="rotate(-6 ' + r0(cx) + ' ' + r0(Y + H * 0.3) + ')"') + '</g>' +
+        rect(X + W * 0.06, Y + H * 0.34, W * 0.88, H * 0.58, 10, '#2c3d7a', ' stroke="#9fb3d9" stroke-width="4"') +
+        rect(cx - W * 0.16, Y + H * 0.56, W * 0.32, H * 0.08, 4, '#9fb3d9');
+    } else if (a === 'leo') {
+      g = '<svg x="' + r0(X) + '" y="' + r0(Y) + '" width="' + r0(W) + '" height="' + r0(H) + '" viewBox="0 0 120 150" preserveAspectRatio="xMidYMax meet">' + leoInner(hs.mood) + '</svg>';
+    } else if (a === 'pling') {
+      g = plingMarkup(cx, Y + H * 0.6, Math.min(W, H) * 0.3);
+    } else if (a === 'screen') {
+      g = rect(X + W * 0.06, Y + H * 0.06, W * 0.88, H * 0.66, 10, '#06102a', ' stroke="#9fb3d9" stroke-width="5"') +
+        '<g stroke="#8ff0b0" stroke-width="4" stroke-linecap="round"><path d="M' + r0(X + W * 0.16) + ' ' + r0(Y + H * 0.22) + 'h' + r0(W * 0.56) + 'M' + r0(X + W * 0.16) + ' ' + r0(Y + H * 0.36) + 'h' + r0(W * 0.4) + '"/></g>' +
+        '<path d="M' + r0(X + W * 0.16) + ' ' + r0(Y + H * 0.56) + ' l' + r0(W * 0.12) + ' ' + r0(-H * 0.08) + ' l' + r0(W * 0.12) + ' ' + r0(H * 0.05) + ' l' + r0(W * 0.14) + ' ' + r0(-H * 0.1) + '" stroke="#ffd166" stroke-width="4" fill="none"/>' +
+        rect(cx - W * 0.06, Y + H * 0.72, W * 0.12, H * 0.14, 2, '#3b4f93') + rect(cx - W * 0.25, Y + H * 0.86, W * 0.5, H * 0.06, 4, '#3b4f93');
+    } else if (a === 'mapbox') {
+      g = '<g class="takeable">' + rect(X + W * 0.18, Y + H * 0.08, W * 0.64, H * 0.2, 10, '#dfe3ea', ' stroke="#5b6478" stroke-width="3"') +
+        '<path d="M' + r0(X + W * 0.3) + ' ' + r0(Y + H * 0.08) + 'v' + r0(H * 0.2) + 'M' + r0(X + W * 0.5) + ' ' + r0(Y + H * 0.08) + 'v' + r0(H * 0.2) + 'M' + r0(X + W * 0.7) + ' ' + r0(Y + H * 0.08) + 'v' + r0(H * 0.2) + '" stroke="#8a93ad" stroke-width="2"/></g>' +
+        rect(X + W * 0.06, Y + H * 0.26, W * 0.88, H * 0.66, 10, '#2c3d7a', ' stroke="#9fb3d9" stroke-width="4"') +
+        rect(cx - W * 0.16, Y + H * 0.52, W * 0.32, H * 0.08, 4, '#9fb3d9');
+    }
+    return '<g class="art art-' + hs.id + '">' + g + '</g>';
+  }
+  function cockpitSVG(view, hotspots) {
+    var id = 'cw' + (++uid);
+    var riv = '';
+    for (var i = 0; i < 11; i++) riv += circ(110 + i * 78, 24, 3.5, '#c9d2e3') + circ(110 + i * 78, 324, 3.5, '#c9d2e3');
+    var leds = '';
+    var cols = ['#8ff0b0', '#ffd166', '#7ae7ff', '#c9b8ff'];
+    for (var j = 0; j < 24; j++) leds += rect(16 + j * 41, 572, 18, 8, 3, cols[j % 4], ' opacity=".7"');
+    return '<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" focusable="false">' +
+      '<rect width="1000" height="600" fill="#0b1433"/>' +
+      '<defs><clipPath id="' + id + '"><rect x="40" y="24" width="920" height="300" rx="46"/></clipPath></defs>' +
+      '<g clip-path="url(#' + id + ')"><g transform="translate(40 24)">' + aussicht(view, 920, 300) + '</g></g>' +
+      '<rect x="40" y="24" width="920" height="300" rx="46" fill="none" stroke="#8ea4c8" stroke-width="14"/>' + riv +
+      '<path d="M0 346 L1000 346 L1000 600 L0 600Z" fill="#1a2754"/>' +
+      '<path d="M0 346H1000" stroke="#3b4f93" stroke-width="10"/>' + leds +
+      hotspots.map(sceneArt).join('') + '</svg>';
+  }
+
+  function stationMarkup(x, y, s) {
+    return rect(x - 150 * s, y - 70 * s, 6 * s, 70 * s, 2, '#8a93ad') + rect(x - 210 * s, y - 120 * s, 120 * s, 54 * s, 4, '#2f5fa8', ' stroke="#c9d4ee" stroke-width="' + r0(3 * s) + '"') +
+      '<path d="M' + r0(x - 170 * s) + ' ' + r0(y - 120 * s) + 'v' + r0(54 * s) + 'M' + r0(x - 130 * s) + ' ' + r0(y - 120 * s) + 'v' + r0(54 * s) + 'M' + r0(x - 210 * s) + ' ' + r0(y - 93 * s) + 'h' + r0(120 * s) + '" stroke="#9fd0ff" stroke-width="' + r0(2 * s) + '"/>' +
+      '<path d="M' + r0(x - 70 * s) + ' ' + r0(y) + ' a' + r0(70 * s) + ' ' + r0(56 * s) + ' 0 0 1 ' + r0(140 * s) + ' 0z" fill="#e4e8ef" stroke="#9fb3d9" stroke-width="' + r0(4 * s) + '"/>' +
+      '<path d="M' + r0(x + 60 * s) + ' ' + r0(y) + ' a' + r0(44 * s) + ' ' + r0(36 * s) + ' 0 0 1 ' + r0(88 * s) + ' 0z" fill="#e4e8ef" stroke="#9fb3d9" stroke-width="' + r0(4 * s) + '"/>' +
+      rect(x - 16 * s, y - 34 * s, 32 * s, 22 * s, 4, '#14204a') + rect(x + 94 * s, y - 22 * s, 20 * s, 14 * s, 3, '#14204a');
+  }
+  function folgeSVG(kind) {
+    var W = 1000, H = 560, s = '<svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" focusable="false">';
+    if (kind === 'mondkurs') {
+      s += aussicht('erdemond', W, H) +
+        '<path d="M300 330 Q520 230 740 220" fill="none" stroke="#9fd0ff" stroke-width="4" stroke-dasharray="12 10"/>' +
+        '<g class="course"><g transform="translate(520 270) rotate(70)"><g class="flame"><path d="M-10 0 Q0 60 10 0Z" fill="#ffb627"/><path d="M-5 0 Q0 30 5 0Z" fill="#fff1a8"/></g>' + rocketMarkup(0, 0, 0.9) + '</g></g>';
+    } else if (kind === 'fakten') {
+      s += rect(0, 0, W, H, 0, '#101a3d') + rect(0, H * 0.86, W, H * 0.14, 0, '#0b1433') +
+        rect(90, 50, 600, 400, 18, '#06102a', ' stroke="#9fb3d9" stroke-width="8"') +
+        '<text x="130" y="112" font-family="Consolas, monospace" font-size="34" font-weight="700" fill="#9fd0ff">LOGBUCH: GEPRÜFT</text>';
+      var lines = [[true, 'Kein Wind auf dem Mond'], [true, 'Ein Sechstel so schwer'], [false, 'Rückseite immer dunkel'], [false, 'Mond leuchtet selbst']];
+      lines.forEach(function (l, i) {
+        var y = 180 + i * 70;
+        s += (l[0]
+          ? '<path d="M130 ' + (y - 10) + 'l14 14 24-26" stroke="#8ff0b0" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+          : '<path d="M132 ' + (y - 26) + 'l28 28M160 ' + (y - 26) + 'l-28 28" stroke="#ffc4ba" stroke-width="8" stroke-linecap="round"/>') +
+          '<text x="190" y="' + (y + 2) + '" font-family="Consolas, monospace" font-size="28" fill="' + (l[0] ? '#bfe9ff' : '#8a93ad') + '"' + (l[0] ? '' : ' text-decoration="line-through"') + '>' + l[1] + '</text>';
+      });
+      s += '<g transform="translate(830 250)">' + plingMarkup(0, 30, 80) + '</g>';
+    } else if (kind === 'funkschatten') {
+      s += rect(0, 0, W, H, 0, '#03050f') + starDots(57, 50, W, H) + earthMarkup(80, 120, 30) +
+        '<g class="course"><g transform="translate(790 300) rotate(100)">' + rocketMarkup(0, 0, 0.6) + '</g></g>' +
+        moonMarkup(560, 290, 230) +
+        rect(30, 400, 330, 110, 14, '#06102a', ' stroke="#2d4a8a" stroke-width="4"') +
+        '<g transform="translate(62 428)"><rect x="0" y="10" width="44" height="34" rx="6" fill="#9fb3d9"/><path d="M30 10l10-14" stroke="#9fb3d9" stroke-width="4"/><path d="M-6 50L52 -6" stroke="#ffc4ba" stroke-width="6" stroke-linecap="round"/></g>' +
+        '<text x="135" y="468" font-family="Consolas, monospace" font-size="34" font-weight="700" fill="#ffd166">FUNKSTILLE</text>';
+    } else if (kind === 'mondlandung') {
+      s += aussicht('mondboden', W, H) +
+        '<g class="land"><g class="flame"><path d="M482 ' + r0(H * 0.8 - 6) + ' Q500 ' + r0(H * 0.8 + 34) + ' 518 ' + r0(H * 0.8 - 6) + 'Z" fill="#ffb627" opacity=".8"/></g>' +
+        legsMarkup(500, H * 0.8 - 14, 1.6) + rocketMarkup(500, H * 0.8 - 20, 1.6) + '</g>' +
+        '<g class="dust">' + ell(400, H * 0.84, 90, 20, '#c3c8d3', ' opacity=".8"') + ell(600, H * 0.85, 100, 22, '#c3c8d3', ' opacity=".8"') + ell(500, H * 0.87, 130, 18, '#b0b6c3', ' opacity=".85"') + '</g>';
+    } else if (kind === 'finale') {
+      s += aussicht('mondboden', W, H) +
+        stationMarkup(780, H * 0.8, 1) +
+        legsMarkup(230, H * 0.8 - 14, 1.4) + rocketMarkup(230, H * 0.8 - 20, 1.4) +
+        '<svg x="400" y="' + r0(H * 0.5) + '" width="110" height="140" viewBox="0 0 120 150">' + figurInner('sato') + '</svg>' +
+        '<svg x="300" y="' + r0(H * 0.57) + '" width="96" height="120" viewBox="0 0 120 150">' + leoInner('jubeln') + '</svg>' +
+        '<g transform="translate(560 200)">' + plingMarkup(0, 0, 34) + '</g>';
+    }
+    return s + '</svg>';
+  }
+  function viewBox(kind, tall) { return h('div', { class: 'view' + (tall ? ' tall' : ''), 'data-testid': 'view', 'data-view': kind }, svgEl(tall ? folgeSVG(kind) : windowSVG(kind))); }
+
+  /* ================================================================
+     Anzeigen: Schild und Treibstoff (nie unter 1, kein Game Over)
+     ================================================================ */
+  var GAUGE = { schild: { name: 'Schild', icon: 'shield' }, treibstoff: { name: 'Treibstoff', icon: 'fuel' } };
+  function gauges() {
+    var wrap = h('div', { class: 'gauges', 'data-testid': 'gauges' });
+    ['schild', 'treibstoff'].forEach(function (k) {
+      var cells = h('span', { class: 'g-cells', 'aria-hidden': 'true' });
+      for (var i = 0; i < 5; i++) cells.appendChild(h('span', { class: 'g-cell' }));
+      wrap.appendChild(h('div', { class: 'gauge g-' + k, role: 'img', 'data-testid': 'gauge-' + k, 'data-kind': k },
+        svgEl(ICON[GAUGE[k].icon]), h('span', { class: 'g-label', 'aria-hidden': 'true' }, GAUGE[k].name), cells, h('span', { class: 'g-num', 'aria-hidden': 'true' })));
+    });
+    updateGauges(wrap);
+    return wrap;
+  }
+  function updateGauges(scope) {
+    each((scope || document).querySelectorAll('.gauge'), function (g) {
+      var k = g.getAttribute('data-kind'), v = App.g[k];
+      each(g.querySelectorAll('.g-cell'), function (c, i) { c.classList.toggle('full', i < v); });
+      g.querySelector('.g-num').textContent = v + '/5' + (v === 1 ? ' Reserve' : '');
+      g.setAttribute('data-value', String(v));
+      g.setAttribute('aria-label', GAUGE[k].name + ': ' + v + ' von 5' + (v === 1 ? ', Reserve' : ''));
+    });
+  }
+  function cost(kind) {
+    var v = App.g[kind];
+    if (v > 1) {
+      App.g[kind] = v - 1;
+      updateGauges();
+      each(document.querySelectorAll('.g-' + kind), function (g) { g.classList.remove('flash'); void g.offsetWidth; g.classList.add('flash'); });
+      return kind === 'schild' ? 'Der Schild hat etwas abbekommen.' : 'Das hat Treibstoff gekostet.';
+    }
+    return 'Die Anzeige steht auf Reserve. Kein Problem, wir fliegen trotzdem weiter.';
+  }
+  function gaugeSummary() {
+    if (App.g.schild === 5 && App.g.treibstoff === 5) return 'Schild und Treibstoff sind noch voll. Perfekt gesteuert!';
+    return 'Schild: ' + App.g.schild + ' von 5, Treibstoff: ' + App.g.treibstoff + ' von 5. Zu Beginn der nächsten Etappe sind beide Anzeigen wieder voll.';
+  }
+
+  /* ================================================================
+     Etappen
+     ================================================================ */
+  var STEPS = ['ankunft', 'szene', 'lesen', 'steuern', 'folge', 'checkIntro'];
+  var STEP_NAME = { ankunft: 'Ankunft', szene: 'Erkunden', lesen: 'Lesen', steuern: 'Steuern', folge: 'Geschafft', checkIntro: 'Kontroll-Check' };
+  function startEtappe(ei) { App.ei = ei; App.si = 0; App.g = { schild: 5, treibstoff: 5 }; App.lastWo = []; renderStep(); }
+  function nextStep() { App.si++; renderStep(); }
+  function kicker(et) {
+    return h('p', { class: 'kicker' }, svgEl(etappeIcon(et.id), 'eicon'), h('span', null, 'Etappe ' + et.nr + ': ' + et.name),
+      h('span', { class: 'kicker-skill' }, STEP_NAME[STEPS[App.si]]),
+      h('span', { class: 'kicker-step' }, 'Teil ' + (App.si + 1) + ' von ' + STEPS.length));
+  }
+  function renderStep() {
+    var et = ET[App.ei], type = STEPS[App.si];
+    if (!type) { screenRoute(); return; }
+    show('step', function (root) {
+      root.setAttribute('data-step-type', type);
+      root.setAttribute('data-etappe', et.nr);
+      root.appendChild(kicker(et));
+      STEP[type](root, et);
+    });
+  }
+
+  var GENERIC = {
+    look: 'Nichts Besonderes. Aber hübsch.',
+    take: ['Das passt nicht in den Rucksack.', 'Lieber nicht. Das gehört hierher.', 'Das ist festgeschraubt. Im Raumschiff ist fast alles festgeschraubt.'],
+    talk: ['Keine Antwort. Das war ja klar.', 'Schweigen. Nur LEO summt leise.', 'Das ist kein guter Gesprächspartner.'],
+    use: ['Das funktioniert so nicht. Probiere etwas anderes!', 'Hm, da passiert nichts.', 'Gute Idee, aber leider falsch. Weiter probieren!']
+  };
+
+  var STEP = {
+    ankunft: function (root, et) {
+      root.appendChild(h('h1', null, 'Etappe ' + et.nr + ': ' + et.titel));
+      root.appendChild(h('p', { class: 'timechip' }, svgEl(ICON.clock), et.ankunft.zeit));
+      root.appendChild(viewBox(et.aussicht));
+      et.ankunft.zeilen.forEach(function (z) { root.appendChild(say(z[0], z[1], { mood: z[2] })); });
+      root.appendChild(actions(btn('Weiter', nextStep, { icon: 'arrow', testid: 'next' })));
+    },
+
+    szene: function (root, et) {
+      var st = et.szene;
+      root.appendChild(h('h1', null, 'Erkunden: Was ist los?'));
+      var inv = [], flags = {}, taken = {}, sel = null, hintI = 0, genI = 0;
+      var stage = h('div', { class: 'scene', 'data-testid': 'scene' });
+      stage.appendChild(svgEl(cockpitSVG(et.aussicht, st.hotspots), 'scene-art'));
+      var hsBtns = {};
+      st.hotspots.forEach(function (hs) {
+        var b = h('button', { type: 'button', class: 'hs', 'aria-pressed': 'false', 'aria-label': hs.name, 'data-testid': 'hs-' + hs.id,
+          style: 'left:' + hs.x + '%;top:' + hs.y + '%;width:' + hs.w + '%;height:' + hs.h + '%' },
+          h('span', { class: 'hs-label', 'aria-hidden': 'true' }, hs.label || hs.name));
+        b.addEventListener('click', function () { select(hs); });
+        hsBtns[hs.id] = b;
+        stage.appendChild(b);
+      });
+      var story = h('div', { class: 'story', 'aria-live': 'polite', 'data-testid': 'story' });
+      var acts = h('div', { class: 'scene-acts', 'data-testid': 'scene-actions' });
+      var bag = h('div', { class: 'bag', 'data-testid': 'bag' });
+      var hintBtn = btn('Tipp von LEO', hint, { kind: 'secondary btn-small', icon: 'info', testid: 'scene-hint' });
+      var next = btn('Weiter zum Text', nextStep, { icon: 'arrow', testid: 'next' });
+      next.hidden = true;
+      root.appendChild(h('div', { class: 'scene-wrap' }, stage, h('div', { class: 'scene-panel' }, story, acts, bag, actions(hintBtn, next))));
+
+      function tell(lines) {
+        story.innerHTML = '';
+        lines.forEach(function (l) { story.appendChild(h('p', null, h('strong', null, l[0] + ': '), l[1])); });
+      }
+      function pickGen(list) { genI++; return list[genI % list.length]; }
+      function itemName(id) { return st.items[id].name; }
+      function speaker(hs) { return (hs.talk && D.figuren[hs.talk]) ? figName(hs.talk) : (hs.speaker || hs.label || hs.name); }
+      function renderBag() {
+        bag.innerHTML = '';
+        bag.appendChild(h('span', { class: 'bag-title' }, 'Rucksack:'));
+        inv.forEach(function (id) { bag.appendChild(h('span', { class: 'bag-item', 'data-testid': 'bag-' + id }, svgEl(ITEM_ICON[st.items[id].icon]), itemName(id))); });
+        bag.appendChild(btn('Lese-Werkzeuge', function () { openTools(et); }, { kind: 'secondary btn-small', icon: 'tools', testid: 'tools-open' }));
+      }
+      function give(id) { if (inv.indexOf(id) < 0) inv.push(id); renderBag(); }
+      function drop(id) { inv = inv.filter(function (x) { return x !== id; }); renderBag(); }
+      function hidePart(id, cls) { var g = stage.querySelector('.art-' + id + ' .' + cls); if (g) g.style.display = 'none'; }
+      function select(hs) {
+        sel = hs;
+        each(stage.querySelectorAll('.hs'), function (b) { b.setAttribute('aria-pressed', String(b === hsBtns[hs.id])); });
+        renderActions();
+        reveal(acts);
+      }
+      function renderActions() {
+        acts.innerHTML = '';
+        if (!sel) { acts.appendChild(h('p', { class: 'act-title' }, 'Tippe auf etwas im Bild.')); return; }
+        acts.appendChild(h('p', { class: 'act-title' }, sel.name + ': Was willst du tun?'));
+        var row = h('div', { class: 'act-row' });
+        row.appendChild(btn('Ansehen', doLook, { kind: 'secondary btn-small', testid: 'act-look' }));
+        row.appendChild(btn('Nehmen', doTake, { kind: 'secondary btn-small', testid: 'act-take' }));
+        row.appendChild(btn('Sprechen', doTalk, { kind: 'secondary btn-small', testid: 'act-talk' }));
+        inv.forEach(function (id) {
+          var b = btn('Benutzen: ' + itemName(id), function () { doUse(id); }, { kind: 'secondary btn-small', testid: 'act-use-' + id });
+          b.insertBefore(svgEl(ITEM_ICON[st.items[id].icon], 'act-item'), b.firstChild);
+          row.appendChild(b);
+        });
+        acts.appendChild(row);
+      }
+      function doLook() { tell([['LEO', (taken[sel.id] && sel.after) || sel.look || GENERIC.look]]); reveal(story); }
+      function doTake() {
+        if (sel.take) {
+          if (taken[sel.id]) { tell([['LEO', 'Hier gibt es nichts mehr zu holen.']]); return; }
+          taken[sel.id] = true;
+          give(sel.take.item);
+          hidePart(sel.id, 'takeable');
+          tell([['LEO', sel.take.text], ['LEO', 'Neu im Rucksack: ' + itemName(sel.take.item) + '.']]);
+          renderActions();
+          reveal(story);
+          return;
+        }
+        tell([['LEO', sel.takeNo || pickGen(GENERIC.take)]]);
+        reveal(story);
+      }
+      function doTalk() {
+        if (sel.talk && (!sel.talkRequires || flags[sel.talkRequires])) { var d = st.dialogs[sel.talk]; renderNode(sel, d, d.start, [[speaker(sel), d.nodes[d.start].say]]); return; }
+        tell([['LEO', sel.talkNo || pickGen(GENERIC.talk)]]);
+        reveal(story);
+      }
+      function doUse(id) {
+        var rule = sel.use && sel.use[id];
+        if (!rule) { tell([['LEO', sel.useNo || pickGen(GENERIC.use)]]); reveal(story); return; }
+        if (rule.requires && !flags[rule.requires]) { tell([['LEO', rule.fail]]); reveal(story); return; }
+        if (rule.consume) drop(id);
+        if (rule.flag) flags[rule.flag] = true;
+        var lines = [['LEO', rule.text]];
+        if (rule.give) { give(rule.give); lines.push(['LEO', 'Neu im Rucksack: ' + itemName(rule.give) + '.']); }
+        if (rule.goal) { win(lines); return; }
+        tell(lines);
+        renderActions();
+        reveal(story);
+      }
+      function renderNode(hs, dlg, nodeId, lines) {
+        var node = dlg.nodes[nodeId];
+        tell(lines);
+        acts.innerHTML = '';
+        acts.appendChild(h('p', { class: 'act-title' }, 'Was sagst du?'));
+        var list = h('div', { class: 'opts dlg-opts', role: 'group', 'aria-label': 'Was sagst du?' });
+        var k = 0;
+        node.choices.forEach(function (c) {
+          if (c.hideIf && flags[c.hideIf]) return;
+          var b = h('button', { type: 'button', class: 'opt', 'data-testid': 'dlg-choice' },
+            h('span', { class: 'opt-key', 'aria-hidden': 'true' }, 'ABCDEF'.charAt(k++)), h('span', { class: 'opt-text' }, c.t));
+          b.addEventListener('click', function () {
+            var ls = [['Du', c.t], [speaker(hs), c.reply]];
+            if (c.flag) flags[c.flag] = true;
+            if (c.give && inv.indexOf(c.give) < 0) { give(c.give); ls.push(['LEO', 'Neu im Rucksack: ' + itemName(c.give) + '.']); }
+            if (c.goal) { win(ls); return; }
+            if (c.end) { tell(ls); renderActions(); reveal(story); return; }
+            var nx = c.go || nodeId;
+            if (nx !== nodeId && nx !== dlg.start) ls.push([speaker(hs), dlg.nodes[nx].say]);
+            renderNode(hs, dlg, nx, ls);
+          });
+          list.appendChild(b);
+        });
+        acts.appendChild(list);
+        reveal(story);
+      }
+      function win(lines) {
+        tell(lines);
+        acts.innerHTML = '';
+        acts.appendChild(feedback('ok', st.goal));
+        stage.setAttribute('data-solved', 'true');
+        hintBtn.hidden = true;
+        next.hidden = false;
+        reveal(next);
+        focusEl(next);
+      }
+      function hint() {
+        tell([['LEO', 'Tipp: ' + st.hints[Math.min(hintI, st.hints.length - 1)]]]);
+        hintI++;
+        reveal(story);
+      }
+      tell([['LEO', st.intro]]);
+      renderBag();
+      renderActions();
+    },
+
+    lesen: function (root, et) {
+      root.appendChild(h('h1', null, 'Lesen: Das Logbuch'));
+      var lines = ['Lies den Text und die Grafik genau. Gleich musst du das Raumschiff steuern, und die Lösung steht hier drin.',
+        'Unterstrichene Wörter kannst du antippen. Sie landen in deinem Wortspeicher.'];
+      if (Speech.ok()) lines.push('Mit dem Lautsprecher-Knopf lese ich dir einen Absatz vor.');
+      root.appendChild(leo(lines, { small: true }));
+      root.appendChild(paper(et, { words: true, speak: true }));
+      root.appendChild(actions(btn('Ich habe alles gelesen', nextStep, { icon: 'check', testid: 'next' }), toolsBtn(et)));
+    },
+
+    steuern: function (root, et) {
+      STEUERN[et.steuern.art](root, et, et.steuern);
+    },
+
+    folge: function (root, et) {
+      var f = et.folge;
+      root.appendChild(h('h1', null, f.titel || 'Geschafft!'));
+      root.appendChild(viewBox(f.animation, true));
+      root.appendChild(leo(f.text, { mood: 'jubeln' }));
+      root.appendChild(gauges());
+      root.appendChild(h('p', { class: 'muted small', 'data-testid': 'gauge-summary' }, gaugeSummary()));
+      if (f.echt) root.appendChild(echtBox(f.echt));
+      root.appendChild(actions(btn('Weiter zum Kontroll-Check', nextStep, { icon: 'arrow', testid: 'next' })));
+    },
+
+    checkIntro: function (root, et) {
+      root.appendChild(h('h1', null, 'Kontroll-Check'));
+      root.appendChild(leo(['Zum Schluss prüft der Bordcomputer, ob du die Texte verstanden hast. Ich stelle dir 3 Fragen.',
+        'Für jede richtige Antwort leuchtet eine Kontrolllampe grün. Ab 2 grünen Lampen ist die Etappe geschafft.',
+        'Das Logbuch kannst du jederzeit öffnen.']));
+      root.appendChild(lamps([]));
+      root.appendChild(actions(btn('Check starten', function () { startCheck(App.ei); }, { icon: 'check', testid: 'check-start' }), logbookBtn(et)));
+    }
+  };
+
+  /* ================================================================
+     Steuer-Aufgaben
+     ================================================================ */
+  function resultLine(ok, text) {
+    return h('p', { class: 'result-line ' + (ok ? 'ok' : 'no') }, svgEl(ok ? ICON.check : ICON.cross), h('span', null, text));
+  }
+  function choiceRow(label, options, testPrefix, onPick) {
+    var row = h('div', { class: 'choice-row', role: 'group', 'aria-label': label });
+    options.forEach(function (op) {
+      var b = h('button', { type: 'button', class: 'choice', 'aria-pressed': 'false', 'data-testid': testPrefix + op.id }, op.t);
+      b.addEventListener('click', function () {
+        if (onPick(op.id) === false) return;
+        each(row.querySelectorAll('.choice'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  function steerFrame(root, et, st) {
+    root.appendChild(h('h1', null, 'Steuern: ' + st.titel));
+    root.appendChild(gauges());
+    var lead = h('div');
+    root.appendChild(lead);
+    var body = h('div', { class: 'console', 'data-testid': 'console' });
+    root.appendChild(body);
+    var fb = h('div', { 'aria-live': 'polite', 'data-testid': 'steer-feedback' });
+    root.appendChild(fb);
+    var hintOut = h('div', { 'aria-live': 'polite', 'data-testid': 'steer-hint' });
+    var F = { body: body, fb: fb, tips: st.tipps || [], ti: 0 };
+    var hintBtn = btn('Tipp von LEO', function () {
+      hintOut.innerHTML = '';
+      hintOut.appendChild(leo('Tipp: ' + F.tips[Math.min(F.ti, F.tips.length - 1)], { small: true }));
+      F.ti++;
+      reveal(hintOut);
+    }, { kind: 'secondary', icon: 'info', testid: 'steer-hint-btn' });
+    var next = btn('Weiter', nextStep, { icon: 'arrow', testid: 'next' });
+    next.hidden = true;
+    root.appendChild(hintOut);
+    root.appendChild(actions(next, logbookBtn(et, function () { return App.lastWo; }), toolsBtn(et), hintBtn));
+    F.setLead = function (text) { lead.innerHTML = ''; lead.appendChild(leo(text, { small: true })); };
+    F.setTips = function (list) { F.tips = list; F.ti = 0; hintOut.innerHTML = ''; };
+    F.fail = function (kind, f) {
+      App.lastWo = (f && f.wo) || [];
+      fb.innerHTML = '';
+      fb.appendChild(feedback('no', (f ? f.text + ' ' : '') + cost(kind)));
+      reveal(fb);
+    };
+    F.info = function (text) { fb.innerHTML = ''; fb.appendChild(feedback('info', text)); reveal(fb); };
+    F.ok = function (text) { fb.innerHTML = ''; fb.appendChild(feedback('ok', text)); };
+    F.done = function (text) {
+      fb.innerHTML = '';
+      fb.appendChild(feedback('ok', text));
+      root.setAttribute('data-solved', 'true');
+      hintBtn.hidden = true;
+      next.hidden = false;
+      reveal(next);
+      focusEl(next);
+    };
+    return F;
+  }
+
+  var STEUERN = {
+    /* Etappe 1: Zeitpunkt und Dauer aus dem Flugplan wählen */
+    zeitpunkt: function (root, et, st) {
+      var F = steerFrame(root, et, st);
+      F.setLead(st.auftrag);
+      var anz = h('div', { class: 'bc', 'data-testid': 'bc-anzeige' }, st.anzeige.map(function (l, i) { return h('p', { class: i === st.anzeige.length - 1 ? 'bc-warn' : null }, l); }));
+      F.body.appendChild(h('h2', null, 'Bordcomputer'));
+      F.body.appendChild(anz);
+      var wahl = {}, done = false;
+      var run = btn(st.starten, check, { icon: 'rocket', testid: 'run' });
+      run.disabled = true;
+      st.gruppen.forEach(function (gr) {
+        F.body.appendChild(h('p', { class: 'prompt' }, gr.frage));
+        F.body.appendChild(choiceRow(gr.frage, gr.optionen.map(function (op) { return { id: op, t: op }; }), 'wahl-' + gr.id + '-', function (id) {
+          if (done) return false;
+          wahl[gr.id] = id;
+          run.disabled = st.gruppen.some(function (g2) { return !wahl[g2.id]; });
+        }));
+      });
+      F.body.appendChild(actions(run));
+      function check() {
+        if (done) return;
+        for (var i = 0; i < st.gruppen.length; i++) {
+          var gr = st.gruppen[i];
+          if (wahl[gr.id] !== gr.richtig) { F.fail(st.kosten, gr.fehler[wahl[gr.id]]); return; }
+        }
+        done = true;
+        run.hidden = true;
+        anz.innerHTML = '';
+        anz.appendChild(h('p', { class: 'bc-ok' }, 'Programm gespeichert: Zündung um ' + wahl[st.gruppen[0].id] + ', Dauer ' + wahl[st.gruppen[1].id] + '.'));
+        F.done(st.erfolg);
+      }
+    },
+
+    /* Etappe 2: Nachrichten prüfen (stimmt, stimmt nicht, steht nicht im Text) */
+    pruefen: function (root, et, st) {
+      var F = steerFrame(root, et, st);
+      F.setLead(st.auftrag);
+      var g = et.text.grafiken[0];
+      var ans = st.loesung.map(function () { return null; });
+      var done = false, cards = [];
+      var list = h('ol', { class: 'sort-list' });
+      var status = h('p', { class: 'status', 'data-testid': 'pruef-status' });
+      var run = btn(st.starten, check, { icon: 'check', testid: 'run' });
+      g.zeilen.forEach(function (z, i) {
+        var res = h('div', { 'aria-live': 'polite' });
+        var card;
+        var row = choiceRow('Nachricht ' + (i + 1), Object.keys(st.urteile).map(function (k) { return { id: k, t: st.urteile[k] }; }), 'urteil-' + (i + 1) + '-', function (k) {
+          if (done) return false;
+          ans[i] = k;
+          card.classList.remove('is-correct', 'is-wrong');
+          res.innerHTML = '';
+          update();
+        });
+        card = h('li', { class: 'sort-card', 'data-testid': 'msg-' + (i + 1) },
+          h('p', { class: 'sort-q' }, h('span', { class: 'chat-meta' }, 'Nachricht ' + (i + 1) + ' von ' + z.von), z.text), row, res);
+        cards.push({ card: card, res: res });
+        list.appendChild(card);
+      });
+      F.body.appendChild(h('h2', null, 'Plings Nachrichten'));
+      F.body.appendChild(list);
+      F.body.appendChild(status);
+      F.body.appendChild(actions(run));
+      function update() {
+        var n = ans.filter(function (a) { return a !== null; }).length;
+        status.textContent = n + ' von ' + ans.length + ' Nachrichten geprüft.';
+        run.disabled = n < ans.length;
+      }
+      function check() {
+        if (done || ans.indexOf(null) >= 0) return;
+        var wrong = 0, wo = [];
+        cards.forEach(function (c, i) {
+          var ok = ans[i] === st.loesung[i];
+          c.card.classList.toggle('is-correct', ok);
+          c.card.classList.toggle('is-wrong', !ok);
+          c.res.innerHTML = '';
+          c.res.appendChild(resultLine(ok, ok ? 'Richtig eingeordnet.' : st.hinweise[i].text));
+          if (!ok) { wrong++; wo = wo.concat(st.hinweise[i].wo); }
+        });
+        if (wrong) {
+          F.fail(st.kosten, { wo: unique(wo), text: (wrong === 1 ? 'Eine Nachricht ist' : wrong + ' Nachrichten sind') + ' noch nicht richtig eingeordnet. Die Hinweise stehen direkt bei den Nachrichten.' });
+          return;
+        }
+        done = true;
+        run.hidden = true;
+        F.done(st.erfolg);
+      }
+      update();
+    },
+
+    /* Etappe 3: Bremspunkt auf der Bahnskizze und Bremsdauer */
+    bahnpunkt: function (root, et, st) {
+      var F = steerFrame(root, et, st);
+      F.setLead(st.auftragA);
+      F.setTips(st.tippsA);
+      var g = grafikOf(et, 'B');
+      var partA = h('div', { 'data-testid': 'bahn-a' }), partB = h('div', { 'data-testid': 'bahn-b' });
+      partB.hidden = true;
+      F.body.appendChild(h('h2', null, 'Bahnskizze'));
+      F.body.appendChild(partA);
+      F.body.appendChild(partB);
+      /* Die Punkte stehen als Zahlen in der Skizze. Gewählt wird mit der Knopfreihe darunter,
+         so überlappen sich auch auf kleinen Bildschirmen keine Tipp-Flächen. */
+      var map = h('div', { class: 'mapbox', 'data-testid': 'bahn-map' }, svgEl(bahnSVG(g, true)));
+      var sel = null, aDone = false;
+      var chosen = h('p', { class: 'status', 'aria-live': 'polite', 'data-testid': 'punkt-chosen' }, 'Noch kein Punkt gewählt.');
+      var confirm = btn('Bremspunkt bestätigen', doConfirm, { icon: 'check', testid: 'confirm-punkt' });
+      confirm.disabled = true;
+      var pickRow = choiceRow('Bremspunkt wählen', g.punkte.map(function (p) { return { id: p.nr, t: 'Punkt ' + p.nr }; }), 'punkt-', function (nr) {
+        if (aDone) return false;
+        var p = g.punkte.filter(function (x) { return x.nr === nr; })[0];
+        sel = nr;
+        each(map.querySelectorAll('.bp'), function (x) { x.classList.toggle('sel', x.getAttribute('data-nr') === String(nr)); });
+        confirm.disabled = false;
+        chosen.textContent = 'Gewählt: Punkt ' + p.nr + '. Lage: ' + p.lage + '. Funk: ' + p.funk + '. Abstand zum Mond: ' + p.abstand + '.';
+      });
+      pickRow.classList.add('punkt-row');
+      partA.appendChild(map);
+      partA.appendChild(h('p', { class: 'prompt' }, 'Bremspunkt'));
+      partA.appendChild(pickRow);
+      partA.appendChild(chosen);
+      partA.appendChild(actions(confirm));
+      function doConfirm() {
+        if (!sel || aDone) return;
+        if (sel !== st.punkt) { F.fail(st.kosten, st.fehlerPunkt[sel]); return; }
+        aDone = true;
+        confirm.hidden = true;
+        F.ok('Bremspunkt ' + sel + ' bestätigt. Gleich ist das Schiff hinter dem Mond, und der Funk bricht ab.');
+        startB();
+      }
+      function startB() {
+        partB.hidden = false;
+        F.setLead(st.auftragB);
+        F.setTips(st.tippsB);
+        var wahl = null, bDone = false;
+        var go = btn('Bremsen', function () {
+          if (bDone || !wahl) return;
+          if (wahl !== st.dauer) { F.fail(st.kosten, st.fehlerDauer[wahl]); return; }
+          bDone = true;
+          go.hidden = true;
+          F.done(st.erfolg);
+        }, { icon: 'rocket', testid: 'brake' });
+        go.disabled = true;
+        partB.appendChild(h('p', { class: 'prompt' }, 'Bremsdauer'));
+        partB.appendChild(choiceRow('Bremsdauer', st.dauerOptionen.map(function (op) { return { id: op, t: op }; }), 'dauer-', function (id) {
+          if (bDone) return false;
+          wahl = id;
+          go.disabled = false;
+        }));
+        partB.appendChild(actions(go));
+        reveal(partB);
+      }
+    },
+
+    /* Etappe 4: Planquadrat wählen und Landesysteme einschalten */
+    mondlandung: function (root, et, st) {
+      var F = steerFrame(root, et, st);
+      F.setLead(st.auftragA);
+      F.setTips(st.tippsA);
+      var g = grafikOf(et, 'P');
+      var partA = h('div', { 'data-testid': 'land-a' }), partB = h('div', { 'data-testid': 'land-b' });
+      partB.hidden = true;
+      F.body.appendChild(h('h2', null, 'Landekarte'));
+      F.body.appendChild(partA);
+      F.body.appendChild(partB);
+      var sel = null, aDone = false;
+      var chosen = h('p', { class: 'status', 'aria-live': 'polite', 'data-testid': 'feld-chosen' }, 'Noch kein Planquadrat gewählt.');
+      var confirm = btn('Landeplatz bestätigen', doConfirm, { icon: 'check', testid: 'confirm-feld' });
+      confirm.disabled = true;
+      var grid = rasterGrid(g, { pick: function (id, b) {
+        if (aDone) return;
+        sel = id;
+        each(grid.querySelectorAll('.r-cell'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        confirm.disabled = false;
+        chosen.textContent = 'Gewählt: Planquadrat ' + id + ', ' + feldText(g.felder[id]) + '.';
+      } });
+      partA.appendChild(grid);
+      partA.appendChild(rasterLegend());
+      partA.appendChild(chosen);
+      partA.appendChild(actions(confirm));
+      function reason(id) {
+        var f = g.felder[id];
+        if (f.gelaende === 'krater') return 'krater';
+        if (f.gelaende !== 'flach') return 'uneben';
+        if (f.licht !== 'sonne') return 'schatten';
+        return 'weit';
+      }
+      function doConfirm() {
+        if (!sel || aDone) return;
+        if (sel !== st.feld) {
+          var r = st.fehlerFeld[reason(sel)];
+          F.fail(st.kostenFeld, { wo: r.wo.concat(['P' + sel]), text: r.text.replace('{feld}', sel) });
+          return;
+        }
+        aDone = true;
+        confirm.hidden = true;
+        F.ok('Planquadrat ' + sel + ' bestätigt. Jetzt beginnt der Landeanflug!');
+        startB();
+      }
+      function startB() {
+        partB.hidden = false;
+        F.setLead(st.auftragB);
+        F.setTips(st.tippsB);
+        var on = {}, bDone = false;
+        partB.appendChild(h('h2', null, 'Landesysteme'));
+        var row = h('div', { class: 'choice-row', role: 'group', 'aria-label': 'Landesysteme' });
+        st.systeme.forEach(function (s) {
+          var state = h('span', { class: 'sys-state' }, 'aus');
+          var b = h('button', { type: 'button', class: 'choice', 'aria-pressed': 'false', 'data-testid': 'system-' + s.id }, h('span', null, s.t + ': '), state);
+          b.addEventListener('click', function () {
+            if (bDone) return;
+            on[s.id] = !on[s.id];
+            b.setAttribute('aria-pressed', String(!!on[s.id]));
+            state.textContent = on[s.id] ? 'an' : 'aus';
+          });
+          row.appendChild(b);
+        });
+        var go = btn('Landung starten', function () {
+          if (bDone) return;
+          var ok = st.systeme.every(function (s) { return !!on[s.id] === (st.richtigeSysteme.indexOf(s.id) >= 0); });
+          if (!ok) { F.fail(st.kostenSysteme, st.fehlerSysteme); return; }
+          bDone = true;
+          go.hidden = true;
+          F.done(st.erfolg);
+        }, { icon: 'rocket', testid: 'land' });
+        partB.appendChild(row);
+        partB.appendChild(actions(go));
+        reveal(partB);
+      }
+    }
+  };
+
+  function lamps(results) {
+    var row = h('span', { class: 'lamp-row' });
+    var n = results.filter(Boolean).length;
+    for (var i = 0; i < 3; i++) row.appendChild(h('span', { class: 'lamp' + (results[i] ? ' on' : '') }, svgEl(ICON.check)));
+    return h('div', { class: 'lamps', role: 'img', 'aria-label': 'Kontrolllampen: ' + n + ' von 3 grün. Ab 2 ist die Etappe geschafft.', 'data-testid': 'lamps', 'data-value': String(n) }, row,
+      h('span', { class: 'lamp-text', 'aria-hidden': 'true' }, h('span', { class: 'lamp-label', 'data-testid': 'lamp-label' }, n + ' von 3 grün'), h('span', { class: 'lamp-goal' }, 'Geschafft ab 2')));
+  }
+
+  /* ================================================================
+     Kontroll-Check: 3 Fragen, je eine pro Stufe, ab 2 richtigen geschafft
+     ================================================================ */
+  var STUFE_NAME = { 1: 'Informationen entnehmen', 2: 'Zusammenhänge herstellen', 3: 'Schlussfolgerung ziehen' };
+  function pickQuestions(pool, prev) {
+    var out = [];
+    [1, 2, 3].forEach(function (s) {
+      var list = pool.filter(function (q) { return q.stufe === s; });
+      var fresh = list.filter(function (q) { return prev.indexOf(q.id) < 0; });
+      var from = fresh.length ? fresh : list;
+      if (from.length) out.push(from[Math.floor(Math.random() * from.length)]);
+    });
+    return out;
+  }
+  function startCheck(ei) {
+    var et = ET[ei];
+    var qs = pickQuestions(et.check, App.lastIds[ei] || []);
+    App.lastIds[ei] = qs.map(function (q) { return q.id; });
+    App.ei = ei;
+    App.check = { ei: ei, items: qs.map(function (q) { return { q: q, opts: shuffle(q.options.slice()) }; }), i: 0, correct: 0, results: [], wrong: [] };
+    renderQuestion();
+  }
+  var PRAISE = ['Richtig!', 'Super, das stimmt!', 'Genau!', 'Klasse!'];
+  function renderQuestion() {
+    var c = App.check, et = ET[c.ei], item = c.items[c.i];
+    show('check-question', function (root) {
+      root.setAttribute('data-etappe', et.nr);
+      root.appendChild(h('div', { class: 'check-head' },
+        h('p', { class: 'kicker' }, svgEl(etappeIcon(et.id), 'eicon'), h('span', null, 'Kontroll-Check: ' + et.name), h('span', { class: 'kicker-skill', 'data-testid': 'question-count' }, 'Frage ' + (c.i + 1) + ' von ' + c.items.length)),
+        logbookBtn(et)));
+      var lampEl = h('div');
+      lampEl.appendChild(lamps(c.results));
+      root.appendChild(lampEl);
+      root.appendChild(h('p', { class: 'level' }, 'Stufe ' + item.q.stufe + ': ' + STUFE_NAME[item.q.stufe]));
+      root.appendChild(h('h1', { class: 'question', 'data-testid': 'question-text' }, item.q.q));
+      var list = h('div', { class: 'opts', role: 'group', 'aria-label': 'Antworten' });
+      var fb = h('div', { 'aria-live': 'polite' });
+      var last = c.i + 1 >= c.items.length;
+      var next = btn(last ? 'Ergebnis ansehen' : 'Nächste Frage', function () {
+        c.i++;
+        if (c.i < c.items.length) renderQuestion(); else renderResult();
+      }, { icon: 'arrow', testid: 'next' });
+      next.hidden = true;
+      var answered = false;
+      item.opts.forEach(function (o, k) {
+        var b = optionButton(o.t, k);
+        b.addEventListener('click', function () {
+          if (answered) return;
+          answered = true;
+          each(list.querySelectorAll('.opt'), function (x) { x.setAttribute('aria-disabled', 'true'); });
+          if (o.ok) {
+            c.correct++;
+            c.results.push(true);
+            markOpt(b, true);
+            fb.appendChild(feedback('ok', PRAISE[(c.i + c.correct) % PRAISE.length] + ' Eine Kontrolllampe leuchtet grün.'));
+          } else {
+            c.results.push(false);
+            c.wrong.push(item.q);
+            markOpt(b, false);
+            fb.appendChild(feedback('no', 'Das stimmt leider nicht. Tipp: Schau im Logbuch nach: ' + woList(et, item.q.wo) + '.'));
+          }
+          lampEl.innerHTML = '';
+          lampEl.appendChild(lamps(c.results));
+          next.hidden = false;
+          reveal(next);
+          focusEl(next);
+        });
+        list.appendChild(b);
+      });
+      root.appendChild(list);
+      root.appendChild(fb);
+      root.appendChild(actions(next));
+    });
+  }
+  function registerPass(ei) {
+    var p = App.profile, nr = ei + 1;
+    if (nr === p.passed + 1) {
+      p.passed = nr;
+      p.lastCode = makeCode(nr);
+      if (nr === ET.length) p.finishedAt = todayISO();
+      saveDb();
+      return true;
+    }
+    return false;
+  }
+  function renderResult() {
+    var c = App.check, et = ET[c.ei], passed = c.correct >= 2;
+    if (passed) registerPass(c.ei);
+    show('check-result', function (root) {
+      root.setAttribute('data-result', passed ? 'passed' : 'failed');
+      root.setAttribute('data-etappe', et.nr);
+      root.appendChild(h('h1', null, passed ? 'Etappe geschafft!' : 'Noch nicht ganz geschafft'));
+      root.appendChild(lamps(c.results));
+      if (passed) {
+        root.appendChild(leo([c.correct === 3 ? 'Wow, alle 3 Antworten sind richtig! Alle Lampen leuchten grün.' : 'Super, 2 von 3 Antworten sind richtig! Das reicht.',
+          c.ei < ET.length - 1 ? 'Die Etappe ' + et.name + ' ist geschafft. Weiter geht es zur nächsten Etappe: ' + ET[c.ei + 1].name + '.' : 'Alle vier Etappen sind geschafft. Wir sind auf dem Mond!'], { mood: 'jubeln' }));
+        root.appendChild(actions(btn('Weiter zum Speichercode', function () { screenSaveCode(c.ei); }, { icon: 'arrow', testid: 'to-code' })));
+      } else {
+        var countText = c.correct === 0 ? 'Diesmal war noch keine Antwort richtig.' : '1 von 3 Antworten ist richtig.';
+        root.appendChild(leo([countText + ' Für die nächste Etappe brauchen wir 2 grüne Lampen.', 'Das ist nicht schlimm! Fehler gehören zum Lernen. Beim nächsten Versuch klappt es bestimmt.']));
+        var wo = [];
+        c.wrong.forEach(function (q) { wo = wo.concat(q.wo || []); });
+        wo = unique(wo);
+        var hint = h('div', { class: 'hint-box', 'data-testid': 'fail-hint' }, h('h2', null, 'Mein Tipp für dich'));
+        hint.appendChild(h('p', null, 'Lies im Logbuch noch einmal hier nach: ' + woList(et, wo) + '. Dort stehen die Antworten. Ich habe die Stellen für dich gelb markiert.'));
+        hint.appendChild(h('p', null, 'Danach bekommst du neue Fragen.'));
+        root.appendChild(hint);
+        root.appendChild(actions(logbookBtn(et, wo), btn('Neuer Versuch', function () { startCheck(c.ei); }, { icon: 'retry', testid: 'retry' })));
+      }
+    });
+  }
+  function screenSaveCode(ei) {
+    var p = App.profile;
+    show('save-code', function (root) {
+      root.appendChild(h('h1', null, 'Dein Speichercode'));
+      if (p.lastCode) {
+        root.appendChild(leo(['Schreib diesen Code jetzt in dein Heft!', 'Mit dem Code kannst du auf jedem Gerät weiterspielen.'], { small: true }));
+        root.appendChild(codeBox(p.lastCode));
+        root.appendChild(h('p', { class: 'center' }, 'Stand: ' + p.passed + ' von 4 Etappen geschafft.'));
+        root.appendChild(h('p', { class: 'center small muted' }, 'Im Code kommen nie die Zeichen 0, O, 1, I oder L vor.'));
+      } else {
+        root.appendChild(leo('Diese Etappe hast du im Vorführmodus gespielt. Einen Speichercode gibt es, sobald die Etappe Mondkurs wirklich geschafft ist.', { small: true }));
+      }
+      var toFinale = ei === ET.length - 1 && p.passed >= ET.length;
+      var row = actions(btn('Ich habe den Code aufgeschrieben', toFinale ? screenFinale : screenRoute, { icon: 'check', testid: 'code-written' }));
+      row.classList.add('center');
+      root.appendChild(row);
+    });
+  }
+
+  /* ================================================================
+     Finale und Urkunde
+     ================================================================ */
+  function screenFinale() {
+    App.ei = null;
+    show('finale', function (root) {
+      root.appendChild(h('h1', null, D.finale.titel));
+      root.appendChild(viewBox('finale', true));
+      D.finale.zeilen.forEach(function (z) { root.appendChild(say(z[0], z[1], { mood: z[2] })); });
+      root.appendChild(actions(btn('Zur Urkunde', function () { if (App.profile.title) screenCertificate(); else screenTitleChoice(); }, { icon: 'star', testid: 'to-certificate' })));
+    });
+  }
+  var TITLES = ['Mond-Pilotin', 'Mond-Pilot', 'Mond-Pilot/in'];
+  function screenTitleChoice() {
+    show('title-choice', function (root) {
+      root.appendChild(h('h1', null, 'Was soll auf deiner Urkunde stehen?'));
+      root.appendChild(leo('Wähle deinen Titel.', { small: true }));
+      var list = h('div', { class: 'opts', role: 'group', 'aria-label': 'Titel' });
+      TITLES.forEach(function (t, i) {
+        var b = optionButton(t, i);
+        b.addEventListener('click', function () { App.profile.title = t; saveDb(); screenCertificate(); });
+        list.appendChild(b);
+      });
+      root.appendChild(list);
+    });
+  }
+  function certArt() {
+    return '<svg viewBox="0 0 160 100" focusable="false">' + moonMarkup(108, 50, 40) +
+      '<g transform="translate(16 30) rotate(35 20 30)">' + rocketMarkup(22, 60, 0.42) + '</g></svg>';
+  }
+  function screenCertificate() {
+    var p = App.profile;
+    App.ei = null;
+    show('certificate', function (root) {
+      var sign = h('div', { class: 'cert-sign' }, svgEl(LEO_SVG('jubeln')), h('div', null, h('strong', null, 'Unterschrift'), 'LEO, Bordroboter'));
+      var sign2 = h('div', { class: 'cert-sign' }, svgEl(FIGUR_SVG('sato')), h('div', null, h('strong', null, 'Unterschrift'), 'Dr. Sato, Mondstation Lichtrand'));
+      root.appendChild(h('section', { class: 'cert', 'data-testid': 'certificate' },
+        svgEl(certArt(), 'cert-art'),
+        h('h1', null, 'Urkunde'),
+        h('p', null, 'Das Lese-Raumschiff gratuliert'),
+        h('p', { class: 'cert-name', 'data-testid': 'cert-name' }, p.name),
+        h('p', null, 'zur sicheren Landung auf dem Mond. Wer genau liest und prüft, steuert sicher. Verliehen wird der Titel'),
+        h('p', { class: 'cert-title', 'data-testid': 'cert-title' }, p.title || TITLES[2]),
+        h('ul', { class: 'cert-steps' }, ET.map(function (et) { return h('li', null, svgEl(ICON.check), h('span', null, 'Etappe ' + et.nr + ', ' + et.name + ': ' + et.textsorte)); })),
+        h('div', { class: 'cert-foot' },
+          h('div', null, h('strong', null, 'Datum'), h('span', { 'data-testid': 'cert-date' }, formatDate(p.finishedAt))),
+          h('div', null, h('strong', null, 'Speichercode'), h('span', { class: 'cert-code', 'data-testid': 'cert-code' }, p.lastCode || '')),
+          sign, sign2)));
+      var row = actions(
+        btn('Urkunde drucken', function () { try { window.print(); } catch (e) {} }, { icon: 'print', testid: 'print' }),
+        btn('Titel ändern', screenTitleChoice, { kind: 'secondary', icon: 'pen', testid: 'change-title' }),
+        btn('Zur Flugroute', screenRoute, { kind: 'secondary', icon: 'route', testid: 'cert-route' }));
+      row.classList.add('no-print');
+      root.appendChild(row);
+    });
+  }
+
+  /* ================================================================
+     Bereich für Lehrkräfte
+     ================================================================ */
+  function openTeacherGate() {
+    var input = h('input', { type: 'text', id: 'teacher-code', class: 'input', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'data-testid': 'teacher-code' });
+    var err = h('p', { class: 'form-error', role: 'alert', 'data-testid': 'teacher-error' });
+    function tryOpen() {
+      if (input.value.trim().toUpperCase() === 'LEHRER') { later(0, function () { screenTeacher(); }); return true; }
+      err.textContent = 'Der Code stimmt nicht.';
+      focusEl(input);
+      return false;
+    }
+    var form = h('form', { novalidate: true }, h('label', { for: 'teacher-code', class: 'label' }, 'Code für Lehrkräfte'), input, err);
+    form.addEventListener('submit', function (e) { e.preventDefault(); if (tryOpen()) closeModal(true); });
+    openModal({
+      title: 'Bereich für Lehrkräfte',
+      body: [h('p', null, 'Dieser Bereich ist für Lehrkräfte gedacht. Bitte geben Sie den Code ein.'), form],
+      actions: [{ label: 'Abbrechen', testid: 'teacher-cancel' }, { label: 'Öffnen', primary: true, testid: 'teacher-open', onClick: tryOpen }],
+      initialFocus: input
+    });
+  }
+  function screenTeacher(message) {
+    App.profile = null; App.ei = null;
+    show('teacher', function (root) {
+      root.appendChild(h('h1', null, 'Bereich für Lehrkräfte'));
+      if (message) root.appendChild(feedback('ok', message));
+
+      var total = 0;
+      ET.forEach(function (et) { total += et.minuten; });
+      root.appendChild(h('section', { class: 'panel' },
+        h('h2', null, 'So funktioniert das Spiel'),
+        h('p', null, 'Die Kinder steuern das Lese-Raumschiff in vier Etappen von der Erde zum Mond. Die Lösung steht immer in einem Sachtext und einem diskontinuierlichen Text (Flugplan, Chatverlauf, Bahnskizze, Karte mit Planquadraten). Neuer Schwerpunkt ist das Prüfen von Aussagen: stimmt laut Text, stimmt nicht oder steht nicht im Text.'),
+        h('p', null, 'Ablauf jeder Etappe: Ankunft, Erkunden im Cockpit (Point-and-Click), Lesen im Logbuch, Steuern, Folgen, Kontroll-Check. Falsche Steuerentscheidungen kosten ein Feld Schild oder Treibstoff, die Anzeigen fallen aber nie unter 1. Es gibt kein Game Over. LEO nennt dann den Absatz oder die Zeile mit der Lösung.'),
+        h('p', null, 'Der Kontroll-Check hat 3 Fragen aus einem Pool von 6, je eine pro Anforderungsstufe (Informationen entnehmen, Zusammenhänge herstellen, Schlussfolgerung ziehen). Ab 2 richtigen Antworten ist die Etappe geschafft. Sonst gibt es einen Hinweis auf die Fundstellen und einen neuen Versuch mit anderen Fragen.'),
+        h('p', null, 'Nach jeder Etappe zeigt das Spiel einen Speichercode, zum Beispiel FAKT-4K7. Die Kinder schreiben ihn ins Heft. Der Name steckt nicht im Code.'),
+        h('p', null, 'Geschätzte Spieldauer für durchschnittliche Leserinnen und Leser: etwa ' + (total + 3) + ' Minuten (vier Etappen mit zusammen ' + total + ' Minuten, dazu Intro und Urkunde). Schnelle Leserinnen und Leser brauchen etwa 35 Minuten, langsame etwa 50 Minuten.'),
+        h('p', null, 'Das Spiel speichert nur auf diesem Gerät. Es werden keine Daten verschickt, es gibt keine Anmeldung, keine Cookies und kein Tracking.'),
+        h('p', { 'data-testid': 'teacher-storage' }, h('strong', null, 'Speichern auf diesem Gerät: '), storage.available() ? 'möglich.' : 'zurzeit nicht möglich (zum Beispiel privater Modus). Der Fortschritt hält nur bis zum Schließen der Seite. Die Speichercodes funktionieren trotzdem.')));
+
+      root.appendChild(h('section', { class: 'panel' },
+        h('h2', null, 'Etappen, Textsorten und Leseanforderungen'),
+        h('ol', { class: 'ch-list', 'data-testid': 'teacher-etappen' }, ET.map(function (et) {
+          return h('li', null, svgEl(etappeIcon(et.id), 'eicon'), h('div', null,
+            h('strong', null, 'Etappe ' + et.nr + ', ' + et.name + ': ' + et.textsorte),
+            h('span', null, 'Leseanforderung: ' + et.leseanforderung),
+            h('span', { class: 't-meta' }, et.lehrkraft + ' Dauer: etwa ' + et.minuten + ' Minuten.')));
+        }))));
+
+      var speechState = h('p', { 'data-testid': 'teacher-speech-state' },
+        h('strong', null, 'Vorlesen: '),
+        (db.settings.vorlesen === false ? 'ausgeschaltet.' : 'eingeschaltet.') + ' ' +
+        (Speech.available() ? 'Auf diesem Gerät gibt es eine deutsche Stimme, die ohne Internet funktioniert.' : 'Auf diesem Gerät wurde keine deutsche Stimme gefunden, die ohne Internet funktioniert. Der Vorlese-Knopf erscheint deshalb nicht.'));
+      root.appendChild(h('section', { class: 'panel' },
+        h('h2', null, 'Vorlesefunktion'),
+        h('p', null, 'Neben jedem Absatz kann ein Lautsprecher-Knopf erscheinen. Das Spiel nutzt dafür nur Stimmen, die auf dem Gerät selbst laufen. Online-Stimmen, die Text an einen Server schicken, werden nie verwendet.'),
+        speechState,
+        actions(btn(db.settings.vorlesen === false ? 'Vorlesen einschalten' : 'Vorlesen ausschalten', function () {
+          db.settings.vorlesen = db.settings.vorlesen === false;
+          saveDb();
+          Speech.refresh();
+          screenTeacher(db.settings.vorlesen ? 'Das Vorlesen ist auf diesem Gerät eingeschaltet.' : 'Das Vorlesen ist auf diesem Gerät ausgeschaltet.');
+        }, { kind: 'secondary', icon: 'speaker', testid: 'teacher-speech' }))));
+
+      var cin = h('input', { type: 'text', id: 't-code-input', class: 'input input-code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'data-testid': 'teacher-check-input' });
+      var out = h('div', { class: 'code-result', 'aria-live': 'polite', 'data-testid': 'teacher-check-result' });
+      var cform = h('form', { class: 'form', novalidate: true }, h('label', { for: 't-code-input', class: 'label' }, 'Speichercode eines Kindes'), cin,
+        actions(h('button', { type: 'submit', class: 'btn', 'data-testid': 'teacher-check' }, svgEl(ICON.check), h('span', null, 'Code prüfen'))));
+      cform.addEventListener('submit', function (e) {
+        e.preventDefault();
+        out.innerHTML = '';
+        var r = parseCode(cin.value);
+        if (!r.ok) {
+          out.setAttribute('data-valid', 'false');
+          out.removeAttribute('data-level');
+          out.appendChild(feedback('no', 'Dieser Code ist ungültig. ' + codeMessage(r)));
+          return;
+        }
+        out.setAttribute('data-valid', 'true');
+        out.setAttribute('data-level', String(r.level));
+        out.appendChild(feedback('ok', 'Gültiger Speichercode ' + r.code + '. Geschafft: ' + r.level + ' von 4 Etappen.'));
+        out.appendChild(h('ul', null, ET.map(function (et) {
+          var ok = et.nr <= r.level;
+          return h('li', { 'data-testid': 'teacher-et-' + et.nr, 'data-passed': String(ok) }, svgEl(ok ? ICON.check : ICON.lock), h('span', null, 'Etappe ' + et.nr + ', ' + et.name + ' (' + et.textsorte + '): ' + (ok ? 'geschafft' : 'noch offen')));
+        })));
+      });
+      root.appendChild(h('section', { class: 'panel' }, h('h2', null, 'Speichercode prüfen'), cform, out));
+
+      var plist;
+      if (!db.profiles.length) plist = h('p', { 'data-testid': 'teacher-no-profiles' }, 'Auf diesem Gerät gibt es keine Profile.');
+      else {
+        plist = h('ul', { class: 'tprofiles' });
+        db.profiles.forEach(function (p) {
+          var b = btn(p.unlockedAll ? 'Freischaltung aufheben' : 'Alle Etappen freischalten', function () {
+            p.unlockedAll = !p.unlockedAll;
+            saveDb();
+            screenTeacher(p.unlockedAll ? 'Für „' + p.name + '“ sind jetzt alle Etappen freigeschaltet.' : 'Die Freischaltung für „' + p.name + '“ ist aufgehoben.');
+          }, { kind: 'secondary btn-small', testid: 'teacher-unlock' });
+          plist.appendChild(h('li', { 'data-testid': 'teacher-profile', 'data-name': p.name },
+            h('span', null, h('span', { class: 'tp-name' }, p.name), ': ' + p.passed + ' von 4 Etappen' + (p.unlockedAll ? ', alle Etappen freigeschaltet' : '')), b));
+        });
+      }
+      root.appendChild(h('section', { class: 'panel' },
+        h('h2', null, 'Profile auf diesem Gerät'),
+        h('p', null, 'Zum Vorführen am Beamer können Sie für ein Profil alle Etappen freischalten. Das zählt nicht als geschafft, der Speichercode ändert sich dadurch nicht.'),
+        plist,
+        actions(btn('Alle Profile auf diesem Gerät zurücksetzen', function () {
+          openModal({
+            title: 'Alle Profile löschen?',
+            body: [h('p', null, 'Alle Profile und aller Fortschritt auf diesem Gerät werden gelöscht. Das kann man nicht rückgängig machen.'),
+              h('p', null, 'Mit ihren Speichercodes können die Kinder trotzdem weiterspielen.')],
+            actions: [{ label: 'Abbrechen', testid: 'reset-cancel' }, { label: 'Ja, alle löschen', danger: true, testid: 'reset-confirm', onClick: function () { db.profiles = []; saveDb(); later(0, function () { screenTeacher('Alle Profile auf diesem Gerät wurden gelöscht.'); }); } }]
+          });
+        }, { kind: 'danger', icon: 'trash', testid: 'teacher-reset' }))));
+
+      root.appendChild(actions(btn('Zur Startseite', screenStart, { icon: 'arrow', testid: 'teacher-back' })));
+    });
+  }
+
+  /* ================================================================
+     Start
+     ================================================================ */
+  loadDb();
+  Speech.refresh();
+  screenStart();
+})();
+</script>
+</body>
+</html>
